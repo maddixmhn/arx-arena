@@ -22,4 +22,5 @@ jobs:
         continue-on-error: true
       - run: |
           cd record-branch; git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          echo '{"git":{"deploymentEnabled":false}}' > vercel.json
           git add -A; git commit -qm "Forecasts and results"; git push -q origin HEAD:record
