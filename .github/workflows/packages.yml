@@ -27,7 +27,7 @@ jobs:
       matrix:
         include:
           - { os: windows-latest, ext: exe, bundle: nsis }
-          - { os: macos-latest, ext: dmg, bundle: dmg }
+          - { os: macos-26, ext: dmg, bundle: dmg }
           - { os: ubuntu-22.04, ext: deb, bundle: deb }
           - { os: ubuntu-22.04, ext: rpm, bundle: rpm }
           - { os: ubuntu-22.04, ext: pkg.tar.zst, bundle: archlinux }
