@@ -1,0 +1,19 @@
+name: monthly
+on: { schedule: [{ cron: "0 5 3 * *" }], workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: python3 scripts/build-history.py
+      - run: node scripts/projects.mjs
+        env: { GITHUB_TOKEN: "${{ github.token }}" }
+      - run: npm test
+      - run: |
+          git add history docs/PROJECTS.md; git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "Monthly history and project list"; git push -q

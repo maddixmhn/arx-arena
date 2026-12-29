@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TradeLab: every market on one screen</title>
+<meta name="description" content="Open-source trading desk in the browser. Signals are tested on the whole past of a market before you see them. Works with Claude, Codex and your own models.">
+<meta property="og:title" content="TradeLab: every market on one screen"><meta property="og:image" content="/shots/desk.webp"><meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/mark.svg"><link rel="manifest" href="/app.webmanifest"><link rel="stylesheet" href="/base.css"><link rel="stylesheet" href="/home.css">
+</head>
+<body>
+<header class="wrap"><a class="logo" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-7 4 4 8-10" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 21.5h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>TradeLab</a><nav><a href="#proof">Proof</a><a href="#robots">Robots</a><a href="#connect">Connect</a><a href="https://github.com/maddixmhn/tradelab">GitHub</a></nav><a class="pill main" href="/desk">Open the desk</a></header>
+<main>
+  <section class="hero wrap"><h1>Every market.<br>One screen.</h1><div><p>Charts, tested signals, robots and a century of history, open in your browser.</p><div class="row"><a class="pill main" href="/desk">Open the desk</a><a class="pill" href="https://github.com/maddixmhn/tradelab">See the code</a></div></div></section>
+  <div class="reel" id="reel" aria-hidden="true"></div>
+  <section class="wrap split" id="proof"><div><h2>It says “no trade” more often than “buy”.</h2><p>Before a signal reaches you, TradeLab replays it on the whole past of that market, with costs. It must win overall, win again in the newest 30%, beat entering at any time, and be too good to be luck.</p><p class="dim">Most ideas fail. You can read why each one did.</p></div>
+    <table id="live"><caption>Right now, on daily bars</caption><tbody><tr><td>Reading the markets…</td></tr></tbody></table></section>
+  <section class="wide"><img src="/shots/century.webp" width="1440" height="900" alt="The desk with the return of US shares in each year since 1927" loading="lazy"><div class="wrap"><h2>A hundred years, day by day.</h2><p>26,360 trading days of US shares since July 1926, the S&amp;P since 1871 and gold since 1833. Every crash and how long the way back was.</p></div></section>
+  <section class="wrap split" id="robots"><img src="/shots/robots.webp" width="1440" height="900" alt="Six robots and the result of each on Apple" loading="lazy"><div><h2>Six robots, one job each.</h2><p>Scout reads prices. Quant tests. Doubter argues against the trade. Risk measures the bad days. Historian looks back a century. Judge answers.</p><p class="dim">Leave the watch on and it tells you when a proven signal appears.</p></div></section>
+  <section class="wrap connect" id="connect"><h2>Bring your own AI.</h2><p>Add TradeLab to Claude, Codex, VS Code or OpenCode as an MCP server, or connect the desk to 9router, Ollama or any model you run.</p><pre tabindex="0"><code>claude mcp add --transport http tradelab <span id="host">https://tradelab</span>/api/mcp</code></pre><p>To host it yourself you need Node 22 and nothing else.</p><pre tabindex="0"><code>git clone https://github.com/maddixmhn/tradelab
+cd tradelab
+node server.mjs</code></pre></section>
+</main>
+<footer class="wrap"><p>Research, not financial advice. TradeLab cannot place orders. Past results do not promise future ones, and any trade can lose.</p><p>Charts by <a href="https://www.tradingview.com/">TradingView</a> Lightweight Charts™. Apache-2.0.</p></footer>
+<script type="module" src="/home.js"></script>
+</body></html>

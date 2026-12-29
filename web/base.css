@@ -1,0 +1,19 @@
+@font-face { font-family: Manrope; src: url(/fonts/manrope.woff2) format('woff2'); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: Vazirmatn; src: url(/fonts/vazirmatn.woff2) format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+0600-06FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
+:root { color-scheme: light; --bg: #fff; --panel: #fff; --soft: #f5f6f8; --line: #e6e7eb; --ink: #0b0c0f; --ink-2: #5c606b; --blue: #006fd6; --blue-soft: #e5f1fd; --up: #0a7d52; --up-soft: #e2f5ec; --down: #c4303c; --down-soft: #fdeaec; --radius: 14px; }
+[data-theme=dark] { color-scheme: dark; --bg: #0b0c0f; --panel: #121419; --soft: #1a1d24; --line: #282c35; --ink: #f4f5f7; --ink-2: #a2a7b4; --blue: #4aa8ff; --blue-soft: #10263b; --up: #3ecf8e; --up-soft: #10291f; --down: #ff7b86; --down-soft: #33161a; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 500 15px/1.55 Manrope, Vazirmatn, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p { margin: 0; } h1, h2, h3 { font-weight: 600; letter-spacing: -.035em; line-height: 1.06; text-wrap: balance; }
+a { color: inherit; text-decoration: none; } button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.pill { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 20px; border-radius: 99px; border: 1px solid var(--line); font-weight: 600; white-space: nowrap; transition: background .15s, transform .15s; }
+.pill:hover { background: var(--soft); } .pill:active { transform: scale(.97); }
+.pill.main { background: var(--blue); border-color: var(--blue); color: #fff; } .pill.main:hover { filter: brightness(1.08); } [data-theme=dark] .pill.main { color: #06131f; }
+.logo { display: inline-flex; align-items: center; gap: 9px; font-weight: 700; letter-spacing: -.02em; } .logo svg { width: 24px; height: 24px; }
+.num { font-variant-numeric: tabular-nums; } .up { color: var(--up); } .down { color: var(--down); }
+.tag { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; background: var(--soft); color: var(--ink-2); white-space: nowrap; }
+.tag.long { background: var(--up-soft); color: var(--up); } .tag.short { background: var(--down-soft); color: var(--down); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }

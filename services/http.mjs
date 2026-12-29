@@ -1,0 +1,30 @@
+// The web API: GET /api/<tool>?name=value, and MCP at POST /api/mcp.
+import { Refused } from '../engine/data.mjs';
+import { answer } from './mcp.mjs';
+import { call, tools } from './tools.mjs';
+
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type, mcp-protocol-version, mcp-session-id' };
+const KEEP = { markets: 3600, history: 86400, scan: 300, signal: 60, candles: 5 };
+const send = (body, status = 200, headers = {}) => Response.json(body, { status, headers: { ...CORS, 'cache-control': 'no-store', ...headers } });
+
+export async function handle(request) {
+  const url = new URL(request.url, 'http://localhost'), name = url.pathname.replace(/^\/api(\/index$|\/|$)/, '').replace(/\/$/, '');
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+  if (name === 'mcp') {
+    if (request.method !== 'POST') return send({ error: 'Send MCP messages with POST' }, 405, { allow: 'POST, OPTIONS' });
+    const text = await request.text();
+    if (text.length > 100000) return send({ error: 'Message too long' }, 413);
+    let m; try { m = JSON.parse(text); } catch { return send({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Not JSON' } }, 400); }
+    const a = await answer(m);
+    return a ? send(a) : new Response(null, { status: 202, headers: CORS });
+  }
+  if (request.method !== 'GET') return send({ error: 'Use GET' }, 405, { allow: 'GET, OPTIONS' });
+  if (!name) return send({ name: 'TradeLab', tools: Object.fromEntries(Object.entries(tools).map(([k, t]) => [k, { about: t.about, input: t.input, need: t.need || [] }])) });
+  if (!Object.hasOwn(tools, name)) return send({ error: 'Not found' }, 404);
+  const query = Object.fromEntries(url.searchParams), hold = query.frame === '1s' ? 1 : KEEP[name];
+  try { return send(await call(name, query), 200, { 'cache-control': `public, max-age=0, s-maxage=${hold}, stale-while-revalidate=${hold * 2}` }); } catch (e) {
+    if (e instanceof Refused) return send({ error: e.message }, 400);
+    console.error(name, e.message);
+    return send({ error: 'The price source did not answer. Try again in a minute.' }, 502);
+  }
+}

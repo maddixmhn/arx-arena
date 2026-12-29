@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Desk · TradeLab</title>
+<meta name="description" content="Chart, proven signals, robots and a century of history on one screen.">
+<link rel="icon" href="/mark.svg"><link rel="manifest" href="/app.webmanifest"><link rel="stylesheet" href="/base.css"><link rel="stylesheet" href="/desk.css">
+<script>try { document.documentElement.dataset.theme = localStorage.tlTheme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch {}</script>
+</head>
+<body data-view="chart">
+<header>
+  <a class="logo" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-7 4 4 8-10" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 21.5h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>TradeLab</span></a>
+  <form id="find"><label class="sr" for="symbol">Market</label><input id="symbol" list="symbols" placeholder="Any market: AAPL, BTCUSDT" autocomplete="off" spellcheck="false"><datalist id="symbols"></datalist></form>
+  <div id="frames" role="group" aria-label="Time frame"></div>
+  <button class="icon" id="theme" aria-label="Light or dark">◐</button>
+  <button class="pill" id="connect">Connect AI</button>
+</header>
+<main>
+  <aside id="watch" aria-label="Markets"><div class="head"><h2>Markets</h2><button class="link" id="scan">Scan all</button></div><div id="list"></div></aside>
+  <section id="stage" aria-label="Chart">
+    <div class="price"><div><h1 id="name">…</h1><span id="sub" class="dim"></span></div><div class="last"><b id="last" class="num">–</b><span id="change" class="num"></span></div></div>
+    <div id="chart"></div>
+    <div class="tabs" role="tablist" aria-label="Details"><button role="tab" id="t-evidence" aria-controls="p-evidence" aria-selected="true">Evidence</button><button role="tab" id="t-history" aria-controls="p-history" aria-selected="false" tabindex="-1">100 years</button><button role="tab" id="t-robots" aria-controls="p-robots" aria-selected="false" tabindex="-1">Robots</button></div>
+    <div class="panel" role="tabpanel" id="p-evidence" aria-labelledby="t-evidence" tabindex="0"></div>
+    <div class="panel" role="tabpanel" id="p-history" aria-labelledby="t-history" tabindex="0" hidden></div>
+    <div class="panel" role="tabpanel" id="p-robots" aria-labelledby="t-robots" tabindex="0" hidden></div>
+  </section>
+  <aside id="side" aria-label="Decision and assistant">
+    <div id="decision" aria-live="polite"></div>
+    <div id="talk"><div id="messages" aria-live="polite"></div><form id="ask"><label class="sr" for="question">Ask</label><textarea id="question" rows="1" placeholder="Ask about this market"></textarea><button class="send" aria-label="Send">↑</button></form></div>
+  </aside>
+</main>
+<nav aria-label="Screens"><button data-go="watch">Markets</button><button data-go="chart">Chart</button><button data-go="side">Decision</button></nav>
+<dialog id="setup"><form method="dialog"><h2>Connect AI</h2>
+  <h3>Your model in this desk</h3><p class="dim">Any address that speaks the OpenAI format: 9router, Ollama, OpenRouter, your own server. The key stays in this browser and goes only to that address.</p>
+  <label>Service<select id="preset"><option value="">Other</option></select></label><label>Address<input id="m-url" type="url" placeholder="http://localhost:11434/v1"></label><label>Model<input id="m-name" placeholder="Name of the model"></label><label>Key, if it needs one<input id="m-key" type="password" autocomplete="off"></label>
+  <h3>TradeLab in Claude, Codex, VS Code or OpenCode</h3><p class="dim">Add this MCP server. It reads markets; it cannot trade.</p><div class="copy"><code id="mcp"></code><button type="button" class="link" id="copy">Copy</button></div>
+  <div class="row"><button class="pill" value="cancel">Close</button><button class="pill main" value="save">Save</button></div></form></dialog>
+<script src="/vendor/lightweight-charts.js"></script><script type="module" src="/desk.js"></script>
+</body></html>
