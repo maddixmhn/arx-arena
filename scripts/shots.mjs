@@ -26,6 +26,37 @@ async function shot(name, url, [width, height], theme, { at, steps = '', wait = 
   const { data } = await send('Page.captureScreenshot', { format: 'webp', quality: 88 }); fs.writeFileSync(path.join(out, `${name}.webp`), Buffer.from(data, 'base64'));
   console.log(name, 'past the right edge:', await js(`Math.max(0,...[...document.querySelectorAll('header, main, #agent, h1')].map((e) => Math.round(e.getBoundingClientRect().right - ${width})))`), 'still loading:', await js(`[...document.querySelectorAll('.load')].map((e) => e.closest('.grid-stack-item')?.querySelector('h2').textContent + ': ' + e.textContent).join('; ') || 'none'`));
 }
+if (only.includes('live')) {
+  for (const width of [1300,390]) for (const lang of ['en','fa']) {
+    await send('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:width<700});
+    await send('Page.navigate',{url:base+'/live?lang='+lang});
+    await sleep(600);
+    for (let i=0;i<35 && !await js("document.querySelector('#tools')?.hidden === false");i++) await sleep(500);
+    const ok = await js(`(() => {
+      if (document.documentElement.lang !== '${lang}' || document.querySelector('#tools')?.hidden !== false) return false;
+      const toggle=document.querySelector('#toggle'), robot=document.querySelector('#robot');
+      if(robot.hidden) toggle.click();
+      toggle.click();
+      if(!robot.hidden) return false;
+      toggle.click();
+      for(const b of document.querySelectorAll('#lines button:not([hidden])')) {
+        b.click();
+        if(b.getAttribute('aria-pressed')!=='true') return false;
+      }
+      const replies=new Set();
+      for(const b of document.querySelectorAll('#questions button')) {
+        b.click();
+        replies.add(document.querySelector('#answer').textContent);
+      }
+      return replies.size===3 && !robot.hidden && document.querySelectorAll('#ink line').length>=3 &&
+        document.documentElement.scrollWidth<=innerWidth;
+    })()`);
+    const {data}=await send('Page.captureScreenshot',{format:'png'});
+    fs.writeFileSync(path.join(out,`live-${lang}-${width}.png`),Buffer.from(data,'base64'));
+    console.log('live',lang,width,ok?'passed':'failed');
+    if (!ok || errors.length) process.exitCode=1;
+  }
+}
 await shot('today', '/desk', [1600, 1000], 'dark', { at: 0, steps: ORDER('امروز ۱۰ دقیقه وقت دارم، چی بزنم؟') });
 await shot('world', '/desk', [1600, 1000], 'dark', { at: 1, steps: ORDER('forecast bitcoin'), wait: 5000 });
 await shot('iran', '/desk', [1600, 1000], 'light', { at: 2, steps: ORDER('حباب سکه چقدره؟') });

@@ -128,3 +128,7 @@ claude mcp add arx-arena -- node services/stdio.mjs
 ## Licence
 
 [Apache-2.0](LICENSE).
+
+## [Live chart](web/live.html)
+
+Open `/live` after starting the server. The robot marks completed five-minute BTC/USDT candles from Binance. The split counts higher and lower closes over 24 changes, skipping ties. Select a line to see why it matters. If updates stop, the last close stays on screen with its UTC time.

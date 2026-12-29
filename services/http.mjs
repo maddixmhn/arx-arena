@@ -1,3 +1,5 @@
+import { study } from '../engine/live.mjs';
+import { candles } from '../engine/data.mjs';
 // The web API: GET /api/<tool>?name=value, and MCP at POST /api/mcp.
 import { Refused } from '../engine/data.mjs';
 import { answer } from './mcp.mjs';
@@ -20,6 +22,14 @@ export async function handle(request) {
   }
   if (request.method !== 'GET') return send({ error: 'Use GET' }, 405, { allow: 'GET, OPTIONS' });
   if (!name) return send({ name: 'ARX Arena', tools: Object.fromEntries(Object.entries(tools).map(([k, t]) => [k, { about: t.about, input: t.input, need: t.need || [] }])) });
+  if (name === 'live') {
+    try {
+      const { bars } = await candles('BTCUSDT', '5m', { count: 300 });
+      const reading = study(bars);
+      if (reading) return send({ bars: bars.slice(-48), reading });
+    } catch { /* Retry on the next poll. */ }
+    return send({ error: 'No candle data' }, 503);
+  }
   if (!Object.hasOwn(tools, name)) return send({ error: 'Not found' }, 404);
   const query = Object.fromEntries(url.searchParams), hold = query.frame === '1s' ? 1 : KEEP[name];
   try { return send(await call(name, query), 200, { 'cache-control': `public, max-age=0, s-maxage=${hold}, stale-while-revalidate=${hold * 2}` }); } catch (e) {

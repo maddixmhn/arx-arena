@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live chart · ARX Arena</title>
+<link rel="stylesheet" href="/base.css"><link rel="stylesheet" href="/live.css">
+<script src="/vendor/klinecharts.js"></script>
+<body>
+<header><a href="/"><img src="/mark.svg" width="38" alt=""> ARX Arena</a><a id="desk" href="/desk"></a><a id="lang"></a></header>
+<main>
+<section><h1 dir="ltr">BTC / USDT</h1><span id="frame"></span><strong id="price" dir="ltr"></strong></section>
+<p id="status" role="status"></p>
+<div id="balance" hidden dir="ltr"><div id="green"></div><b id="buyers"></b><b id="sellers"></b></div>
+<div id="stage" dir="ltr"><div id="chart" aria-hidden="true"></div><svg id="ink" aria-hidden="true"></svg><p id="empty"></p></div>
+<div id="tools" hidden>
+<nav id="lines"></nav>
+<section><p id="reason" aria-live="polite"></p><button id="toggle" aria-controls="robot"></button></section>
+<p id="change" role="status"></p>
+<aside id="robot"><section id="questions"></section><p id="answer" aria-live="polite"></p></aside>
+</div>
+</main><script type="module" src="/live.js"></script>
+</body></html>
