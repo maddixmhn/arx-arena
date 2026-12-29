@@ -5,6 +5,7 @@ All answers are JSON. No key is needed. Errors are `{"error": "..."}` with statu
 | Address | Answers |
 |---|---|
 | `GET /api/today` | The ten-minute trade: the step now, side, entry, stop, when to close, and the past |
+| `GET /api/arena?symbol=BTCUSDT&frame=1h&question=direction` | The game against the market: next forecast and share right over 10, 25, 50, 100 and all. `question` is `direction` or `size` |
 | `GET /api/hours?symbol=^IXIC&minutes=10` | Times of day when a market moves most |
 | `GET /api/forecast?symbol=BTCUSDT&frame=1h` | The 90% range and the direction, with their record |
 | `GET /api/markets` | Markets, time frames, strategies |
@@ -15,7 +16,7 @@ All answers are JSON. No key is needed. Errors are `{"error": "..."}` with statu
 | `GET /api/news?topic=crypto` | `markets`, `crypto`, `economy` or `iran` |
 | `calendar` `options` `funding` `book` `mood` | Events, options, funding, order book, fear and greed |
 | `rates` `economy` `positions` `find` | US yields, countries, large traders, search. `GET /api` lists every input |
-| `POST /api/mcp` | The same 18 as MCP tools, over streamable HTTP |
+| `POST /api/mcp` | The same 19 as MCP tools, over streamable HTTP |
 
 Time frames: `1s` `1m` `5m` `15m` `1h` `4h` `1d` `1w` `1mo` `1y`. `1s` and `4h` are for crypto only.
 
@@ -23,21 +24,21 @@ Time frames: `1s` `1m` `5m` `15m` `1h` `4h` `1d` `1w` `1mo` `1y`. `1s` and `4h` 
 
 ```bash
 # Claude Code, from this folder
-claude mcp add tradelab -- node services/stdio.mjs
+claude mcp add arx-arena -- node services/stdio.mjs
 # Codex
-codex mcp add tradelab -- node "$PWD/services/stdio.mjs"
+codex mcp add arx-arena -- node "$PWD/services/stdio.mjs"
 ```
 
 VS Code, `.vscode/mcp.json`:
 
 ```json
-{ "servers": { "tradelab": { "type": "stdio", "command": "node", "args": ["${workspaceFolder}/services/stdio.mjs"] } } }
+{ "servers": { "arx-arena": { "type": "stdio", "command": "node", "args": ["${workspaceFolder}/services/stdio.mjs"] } } }
 ```
 
 OpenCode, `opencode.json`:
 
 ```json
-{ "mcp": { "tradelab": { "type": "local", "command": ["node", "services/stdio.mjs"] } } }
+{ "mcp": { "arx-arena": { "type": "local", "command": ["node", "services/stdio.mjs"] } } }
 ```
 
-Without installing anything: `https://tradelab-eosin.vercel.app/api/mcp`. On your own server, use its address.
+Without installing anything: `https://arx-arena.vercel.app/api/mcp`. On your own server, use its address.

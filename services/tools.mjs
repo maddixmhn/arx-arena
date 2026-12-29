@@ -1,6 +1,7 @@
-// What TradeLab can answer. The web API and the MCP servers both serve this one list.
+// What ARX Arena can answer. The web API and the MCP servers both serve this one list.
 import fs from 'node:fs';
 import { candles, FRAMES, MARKETS, Refused } from '../engine/data.mjs';
+import { game, QUESTIONS, score } from '../engine/arena.mjs';
 import { decide } from '../engine/decide.mjs';
 import { forecast, touch } from '../engine/forecast.mjs';
 import { strategies } from '../engine/strategies.mjs';
@@ -32,11 +33,22 @@ async function signal({ symbol: s, frame: f = '1d', account, risk }, count = 400
 
 export const tools = {
   today: { about: 'THE TEN-MINUTE TRADE. What to do at this moment: when to come, which market, long or short, entry, stop and when to close, by the break of the first five minutes of New York. "grade" says how far the past supports it: proven, promising or weak. Use this when someone asks what to trade today, now or for a few minutes.', input: {}, run: () => today() },
+  arena: {
+    about: 'The game against the market. A team of learners says before each bar whether it closes higher (direction) or moves more than usual (size). Answers with the next forecast, the share right over the last 10, 25, 50, 100 and all bars beside the usual answer, each player, and the rival brain. This is a replay in which every answer uses only earlier bars.',
+    input: { symbol, frame: { ...frame, description: 'Time frame of one bar. Default 1h.' }, question: { type: 'string', enum: Object.keys(QUESTIONS), description: 'direction or size. Default direction.' }, bars: { type: 'number', description: 'How many past bars to play, 500 to 8000. Default 5000.' } }, need: ['symbol'],
+    async run({ symbol: s, frame: f = '1h', question = 'direction', bars }) {
+      if (!Object.hasOwn(QUESTIONS, question)) throw new Refused('question must be direction or size');
+      const n = number(bars, 5000, 500, 8000, 'bars'), c = await candles(s, f, { count: n }), b = c.bars.slice(-n); if (b.length < 300) throw new Refused('This market needs at least 300 bars of history');
+      const g = game(b, question), m = g.moves, step = Math.max(1, Math.floor(m.length / 160)), ms = b.at(-1).time - b.at(-2).time, line = [];
+      for (let i = 100; i <= m.length; i += step) line.push([m[i - 1].time, m.slice(i - 100, i).reduce((a, x) => a + x.right, 0) / 100]);
+      return { market: c.market, frame: f, question, ask: QUESTIONS[question], price: b.at(-1).close, now: c.moving?.close ?? b.at(-1).close, from: b.at(-1).time, opens: c.moving?.time ?? null, length: ms, white: g.white, black: g.black, ...score(m), line, board: m.slice(-64).map((x) => ({ t: x.time, p: x.p, y: x.y, r: x.right })), next: { ...g.next, players: g.next.players.map((p, k) => ({ ...p, right: score(m.map((x) => ({ right: x.players[k], base: 0, p: 0.5 }))).windows.map((w) => w.right) })) } };
+    },
+  },
   hours: {
     about: 'The times of day when a market moves most in the next minutes, in minutes after midnight UTC, against its usual move and against the cost of a trade.', input: { symbol, minutes: { type: 'number', description: 'Length of the trade, 5 to 120. Default 10.' } }, need: ['symbol'],
     async run({ symbol: s, minutes }) { const n = number(minutes, 10, 5, 120, 'minutes'), c = await candles(s, '5m', { count: 9000 }); return { market: c.market, minutes: n, ...windows(c.bars, n, c.market.cost) }; },
   },
-  markets: { about: 'Markets, time frames and strategies TradeLab knows.', input: {}, run: () => ({ markets: MARKETS, frames, strategies: strategies.map(({ id, name, kind }) => ({ id, name, kind })) }) },
+  markets: { about: 'Markets, time frames and strategies ARX Arena knows.', input: {}, run: () => ({ markets: MARKETS, frames, strategies: strategies.map(({ id, name, kind }) => ({ id, name, kind })) }) },
   candles: {
     about: 'Prices of one market, oldest first, with the bar that is still moving apart. From one second to one year per bar.', input: { symbol, frame, count: { type: 'number', description: 'Bars wanted, 1 to 5000. Default 500.' } }, need: ['symbol'],
     async run({ symbol: s, frame: f = '1d', count }) { const n = number(count, 500, 1, 5000, 'count'), c = await candles(s, f, { count: n }); return { ...c, bars: c.bars.slice(-n) }; },

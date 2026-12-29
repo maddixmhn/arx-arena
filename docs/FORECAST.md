@@ -7,7 +7,7 @@ It has two parts, and they are not equally good.
 "The next bar ends between these two prices, nine times in ten."
 
 1. The size of the coming move is estimated from recent bars, newer ones counting more. Both closes and the high and low of each bar are used (EWMA and Parkinson).
-2. TradeLab looks at how large past moves were compared with that estimate, and takes the width that would have held 90% of them.
+2. ARX Arena looks at how large past moves were compared with that estimate, and takes the width that would have held 90% of them.
 3. After every bar the width is corrected: a miss makes the next range wider, a hit slightly narrower. This is adaptive conformal prediction, and it is why the share stays near 90% when a market changes its mood.
 
 On eight real markets, using only what was known at each bar:

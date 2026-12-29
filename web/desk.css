@@ -1,5 +1,5 @@
-[data-theme=dark] { --bg: #08090b; --panel: #111317; --soft: #1a1d23; --line: #23272f; }
-[data-theme=light] { --bg: #f1f2f5; }
+[data-theme=dark] { --bg: #0a0a0a; --panel: #111; --soft: #1c1c1c; --line: #2a2a2a; }
+[data-theme=light] { --bg: #f0f0f0; }
 html, body { height: 100%; } body { display: grid; grid-template: minmax(0, 1fr) / 348px minmax(0, 1fr); overflow: hidden; font-size: 13.500px; }
 .dim { color: var(--ink-2); } .icon { width: 34px; height: 34px; border-radius: 50%; font-size: 17px; flex: none; } .icon:hover, .chip:hover { background: var(--soft); } .chip { border: 1px solid var(--line); border-radius: 99px; padding: 5px 12px; font-size: 12.500px; font-weight: 600; } .space { flex: 1; }
 #agent { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--panel); border-inline-end: 1px solid var(--line); min-height: 0; } .top { display: flex; justify-content: space-between; align-items: center; padding: 11px 14px 11px 18px; }

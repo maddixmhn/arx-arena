@@ -2,26 +2,26 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>TradeLab</title><meta name="description" content="An agent and a terminal of boxes you place yourself: charts, forecasts, order books, news and the markets of Iran and the world.">
+<title>ARX Arena</title><meta name="description" content="An agent and a terminal of boxes you place yourself: charts, forecasts, order books, news and the markets of Iran and the world.">
 <link rel="icon" href="/mark.svg"><link rel="manifest" href="/app.webmanifest"><link rel="stylesheet" href="/vendor/gridstack.css"><link rel="stylesheet" href="/base.css"><link rel="stylesheet" href="/desk.css">
 <script>try { document.documentElement.dataset.theme = localStorage.tlTheme || 'dark'; } catch {}</script>
 </head>
 <body data-view="agent">
 <aside id="agent" aria-label="Agent">
-  <div class="top"><a class="logo" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-7 4 4 8-10" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 21.5h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>TradeLab</a><button class="chip" id="model">Built-in brain</button></div>
+  <div class="top"><a class="logo" href="/"><svg viewBox="100 84 312 344" aria-hidden="true"><path fill="currentColor" d="M116,92h66v46h41v-46h66v46h41v-46h66v96L352,236 404,420H306L256,300 206,420H108L160,236 116,188Z"/></svg>ARX Arena</a><button class="chip" id="model">Built-in brain</button></div>
   <div id="messages" aria-live="polite"></div>
   <form id="ask"><label class="sr" for="question">Tell the agent what to do</label><textarea id="question" rows="1" placeholder="Forecast gold, or open the order book"></textarea><button aria-label="Send">↑</button></form>
 </aside>
 <main>
-  <header><div id="tabs" role="tablist" aria-label="Desks"></div><button class="icon" id="new" aria-label="New desk">+</button><span class="space"></span><button class="find" id="palette">Find a market or box <kbd>⌘K</kbd></button><button class="icon" id="theme" aria-label="Light or dark">◐</button><button class="pill main" id="add">Add box</button></header>
+  <header><div id="tabs" role="tablist" aria-label="Desks"></div><button class="icon" id="new" aria-label="New desk">+</button><span class="space"></span><a class="find" href="/arena" style="text-decoration:none;display:inline-flex;align-items:center">Game</a><a class="find" href="/traders" style="text-decoration:none;display:inline-flex;align-items:center">Traders</a><button class="find" id="palette">Find a market or box <kbd>⌘K</kbd></button><button class="icon" id="theme" aria-label="Light or dark">◐</button><button class="pill main" id="add">Add box</button></header>
   <div id="scroll"><div class="grid-stack" id="grid"></div><div id="empty" hidden><h2>An empty desk</h2><p>Add a box, or tell the agent what you want to see.</p><button class="pill main">Add box</button></div></div>
 </main>
 <nav aria-label="Screens"><button data-go="agent">Agent</button><button data-go="desk">Desk</button><button id="add2">Add box</button></nav>
 <dialog id="gallery"><div class="dhead"><h2>Boxes</h2><button class="icon" data-close aria-label="Close">×</button></div><div id="cards"></div></dialog>
 <dialog id="finder"><label class="sr" for="fq">Find</label><input id="fq" placeholder="Gold, Tesla, dollar, options" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="fr"><ul id="fr" role="listbox"></ul></dialog>
 <dialog id="setup"><form method="dialog"><div class="dhead"><h2>Brain of the agent</h2></div><p class="dim">The built-in brain needs no key: it understands orders in English and Persian. For free talk, connect a model that speaks the OpenAI format. The key stays in this browser and goes only to that address.</p>
-  <label>Service<select id="preset"><option value="">Other</option></select></label><label>Address<input id="m-url" type="url" placeholder="http://localhost:20128/v1"></label><label>Model<input id="m-name"></label><label>Key, if it needs one<input id="m-key" type="password" autocomplete="off"></label>
-  <h3>TradeLab inside Claude, Codex, VS Code or OpenCode</h3><p class="dim">Add this address as an MCP server.</p><code id="mcp" tabindex="0"></code>
+  <label>Service<select id="preset"><option value="">Other</option></select></label><label>Address<input id="m-url" type="url" placeholder="http://localhost:20128/v1"></label><label>Model<input id="m-name"></label><label>Key, if it needs one<input id="m-key" type="password" autocomplete="off"></label><p class="dim">Add more than one: when the first is busy or out of credit, the next one answers. The newest is asked first.</p><ul class="list" id="chain"></ul>
+  <h3>ARX Arena inside Claude, Codex, VS Code or OpenCode</h3><p class="dim">Add this address as an MCP server.</p><code id="mcp" tabindex="0"></code>
   <div class="row"><button class="pill" value="builtin">Use the built-in brain</button><button class="pill main" value="save">Save</button></div></form></dialog>
 <script src="/vendor/klinecharts.js"></script><script src="/vendor/gridstack.js"></script><script type="module" src="/desk.js"></script>
 </body></html>

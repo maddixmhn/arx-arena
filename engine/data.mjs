@@ -94,14 +94,22 @@ export function yearly(bars) {
   return out;
 }
 
+/** The source gives currencies a daily close from the start of the day, which makes the next day look easy to foresee.
+ *  A currency trades without a pause, so the true close is the open of the next bar. The newest bar has none yet. */
+export function trueClose(bars) {
+  return bars.map((b, i) => { const close = bars[i + 1]?.open; return close ? { ...b, close, high: Math.max(b.high, close), low: Math.min(b.low, close) } : b; });
+}
+
 /** Finished bars, and the bar that is still moving apart from them: signals use finished bars only. */
 export async function candles(symbol, frame = '1d', { count = 3000, now = Date.now() } = {}) {
   const m = market(symbol), f = FRAMES[frame];
   if (!f) throw new Refused(`Time frame must be one of ${Object.keys(FRAMES).join(', ')}`);
   if (f.from) { const c = await candles(symbol, f.from, { count, now }); const y = yearly([...c.bars, ...(c.moving ? [c.moving] : [])]); return { market: m, frame, bars: y.slice(0, -1), moving: y.at(-1) }; }
   if (!f[m.source]) throw new Refused(`${m.name} has no ${frame} prices here`);
-  const all = clean(m.source === 'iran' ? await iran(m.symbol) : m.source === 'binance' ? await binance(m.symbol, f.binance, count) : (await yahoo(m.symbol, f.yahoo, now)));
+  const currency = m.source === 'yahoo' && frame === '1d' && m.symbol.endsWith('=X');
+  let all = clean(m.source === 'iran' ? await iran(m.symbol) : m.source === 'binance' ? await binance(m.symbol, f.binance, count) : (await yahoo(m.symbol, f.yahoo, now)));
   const next = frame === '1mo' && all.length ? Date.UTC(new Date(all.at(-1).time).getUTCFullYear(), new Date(all.at(-1).time).getUTCMonth() + 1, 1) : (all.at(-1)?.time ?? 0) + f.ms;
-  const moving = next > now ? all.pop() : null;
+  if (currency) all = trueClose(all);
+  const moving = next > now || currency ? all.pop() ?? null : null;
   return { market: m, frame, bars: all.slice(-Math.max(count, m.source === 'yahoo' && frame === '1d' ? 30000 : 0)), moving };
 }

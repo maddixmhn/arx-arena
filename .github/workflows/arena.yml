@@ -1,0 +1,21 @@
+name: arena
+on: { schedule: [{ cron: "4 * * * *" }], workflow_dispatch: {} }
+permissions: { contents: write }
+concurrency: { group: arena, cancel-in-progress: false }
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - name: Open the record
+        run: |
+          git fetch -q --depth 1 origin record && git worktree add -q record-branch FETCH_HEAD || { git worktree add -q --detach record-branch; cd record-branch; git checkout -q --orphan record; git rm -rfq .; }
+      - run: node scripts/arena-record.mjs record-branch
+      - run: node scripts/traders-record.mjs record-branch
+        continue-on-error: true
+      - run: |
+          cd record-branch; git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -qm "Forecasts and results"; git push -q origin HEAD:record

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 globalThis.document = { documentElement: {}, createElement: () => ({}) }; globalThis.localStorage = { getItem: () => null };
-const { understand } = await import('../web/brain.js'); const { check } = await import('../web/robot-core.js');
+const { understand, route } = await import('../web/brain.js'); const { check } = await import('../web/robot-core.js');
 const pick = ({ do: d, box, symbol, frame, robot }) => JSON.parse(JSON.stringify({ d, box, symbol, frame, robot }));
 
 test('orders are understood in English, Persian and Persian in Latin letters', () => {
@@ -17,4 +17,9 @@ test('robots are made from a sentence', () => {
 test('a price robot rings once each time the level is passed', async () => {
   let p = 50; const m = {}, r = { kind: 'price', symbol: 'X', level: 45, above: false }, tool = async () => ({ market: { name: 'X' }, bars: [], moving: { close: p } }), ring = async () => !!(await check(r, tool, m)).ring;
   assert.equal(await ring(), false); p = 44; assert.equal(await ring(), true); assert.equal(await ring(), false); p = 46; await ring(); p = 40; assert.equal(await ring(), true);
+});
+test('a model that does not answer is passed over, and tried again later', async () => {
+  const asked = [], l = [{ url: 'a', model: 'one' }, { url: 'b', model: 'two' }], ask = async (m) => { asked.push(m.model); if (m.model === 'one') throw new Error('429'); return 'hi'; }, go = () => route(l, [], {}, () => {}, ask);
+  assert.deepEqual(await go(), { text: 'hi', by: 'two' }); await go(); assert.deepEqual(asked, ['one', 'two', 'two']);
+  await assert.rejects(route([{ url: 'c', model: 'x' }], [], {}, () => {}, async () => { throw new Error('gone'); }), /gone/);
 });

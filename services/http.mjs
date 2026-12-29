@@ -4,7 +4,7 @@ import { answer } from './mcp.mjs';
 import { call, tools } from './tools.mjs';
 
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type, mcp-protocol-version, mcp-session-id' };
-const KEEP = { today: 3, hours: 3600, markets: 3600, history: 86400, scan: 300, signal: 60, candles: 5, forecast: 60, news: 300, calendar: 1800, options: 60, funding: 60, book: 2, mood: 1800, rates: 3600, economy: 86400, positions: 21600, find: 86400 };
+const KEEP = { arena: 5, today: 3, hours: 3600, markets: 3600, history: 86400, scan: 300, signal: 60, candles: 5, forecast: 60, news: 300, calendar: 1800, options: 60, funding: 60, book: 2, mood: 1800, rates: 3600, economy: 86400, positions: 21600, find: 86400 };
 const send = (body, status = 200, headers = {}) => Response.json(body, { status, headers: { ...CORS, 'cache-control': 'no-store', ...headers } });
 
 export async function handle(request) {
@@ -19,7 +19,7 @@ export async function handle(request) {
     return a ? send(a) : new Response(null, { status: 202, headers: CORS });
   }
   if (request.method !== 'GET') return send({ error: 'Use GET' }, 405, { allow: 'GET, OPTIONS' });
-  if (!name) return send({ name: 'TradeLab', tools: Object.fromEntries(Object.entries(tools).map(([k, t]) => [k, { about: t.about, input: t.input, need: t.need || [] }])) });
+  if (!name) return send({ name: 'ARX Arena', tools: Object.fromEntries(Object.entries(tools).map(([k, t]) => [k, { about: t.about, input: t.input, need: t.need || [] }])) });
   if (!Object.hasOwn(tools, name)) return send({ error: 'Not found' }, 404);
   const query = Object.fromEntries(url.searchParams), hold = query.frame === '1s' ? 1 : KEEP[name];
   try { return send(await call(name, query), 200, { 'cache-control': `public, max-age=0, s-maxage=${hold}, stale-while-revalidate=${hold * 2}` }); } catch (e) {

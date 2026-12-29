@@ -17,4 +17,4 @@ http.createServer(async (req, res) => {
   if (file && !path.extname(file)) file = pathname.endsWith('/') ? path.join(file, 'index.html') : `${file}.html`;
   if (!file.startsWith(root + path.sep) || !fs.existsSync(file)) { res.writeHead(404); res.end('Not found'); return; }
   res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' }); fs.createReadStream(file).pipe(res);
-}).listen(port, process.env.HOST || '127.0.0.1', () => console.log(`TradeLab: http://localhost:${port}`));
+}).listen(port, process.env.HOST || '127.0.0.1', () => console.log(`ARX Arena: http://localhost:${port}`));

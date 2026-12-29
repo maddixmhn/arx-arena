@@ -1,1 +1,1 @@
-{ "mcpServers": { "tradelab": { "command": "node", "args": ["services/stdio.mjs"] } } }
+{ "mcpServers": { "arx-arena": { "command": "node", "args": ["services/stdio.mjs"] } } }

@@ -14,7 +14,7 @@ export async function answer(m) {
   if (m.id === undefined) return null;
   switch (m.method) {
     case 'initialize': return reply({
-      protocolVersion: VERSIONS.includes(m.params?.protocolVersion) ? m.params.protocolVersion : VERSIONS[0], capabilities: { tools: {} }, serverInfo: { name: 'tradelab', version: '0.1.0' },
+      protocolVersion: VERSIONS.includes(m.params?.protocolVersion) ? m.params.protocolVersion : VERSIONS[0], capabilities: { tools: {} }, serverInfo: { name: 'arx-arena', version: '0.1.0' },
       instructions: 'Call signal before you give a view on a market, and give its past trades, win share and range with it. When it says no trade, say so; do not invent a trade. Read history for questions about long periods.',
     });
     case 'ping': return reply({});

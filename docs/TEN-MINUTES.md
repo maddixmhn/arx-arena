@@ -12,7 +12,7 @@ The idea is old and public; it is known as the opening range breakout. The code 
 
 ## Why this time
 
-TradeLab measured, for each time of day, how far a market usually travels in ten minutes. At the New York open the Nasdaq moves about three times its usual distance, and the move is many times the cost of a trade. The *Best hours* box shows the same for any market.
+ARX Arena measured, for each time of day, how far a market usually travels in ten minutes. At the New York open the Nasdaq moves about three times its usual distance, and the move is many times the cost of a trade. The *Best hours* box shows the same for any market.
 
 ## What the past says
 
@@ -39,4 +39,4 @@ After every trading day a job adds that day to `history/openings.json`. A result
 
 ## Late prices
 
-Futures from the free source are about ten minutes late, so TradeLab uses the funds QQQ, IWM and SPY. If their prices are late too, the box refuses to say *go* and asks you to follow the rule on the chart of your broker.
+Futures from the free source are about ten minutes late, so ARX Arena uses the funds QQQ, IWM and SPY. If their prices are late too, the box refuses to say *go* and asks you to follow the rule on the chart of your broker.

@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null, "buildCommand": null, "installCommand": "true", "outputDirectory": "web", "cleanUrls": true,
+  "git": { "deploymentEnabled": { "record": false } },
   "rewrites": [{ "source": "/api", "destination": "/api/index" }],
   "functions": { "api/*.mjs": { "includeFiles": "{engine,services,history}/**", "maxDuration": 30 } },
   "headers": [

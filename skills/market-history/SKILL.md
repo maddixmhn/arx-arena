@@ -5,7 +5,7 @@ description: Use for questions about how markets behaved over long periods - cra
 
 # A century of market history
 
-The facts are in `history/century.json`, or the `history` tool of the TradeLab MCP server. Read them; do not answer from memory.
+The facts are in `history/century.json`, or the `history` tool of the ARX Arena MCP server. Read them; do not answer from memory.
 
 | Part | Covers |
 |---|---|

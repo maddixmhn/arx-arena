@@ -1,23 +1,23 @@
 <p align="center"><img src="web/mark.svg" width="72" alt=""></p>
-<h1 align="center">TradeLab</h1>
+<h1 align="center">ARX Arena</h1>
 <p align="center">Ten minutes a day: when to come, long or short, and when to close.</p>
 <p align="center">
-  <a href="https://github.com/maddixmhn/tradelab/actions/workflows/check.yml"><img alt="check" src="https://github.com/maddixmhn/tradelab/actions/workflows/check.yml/badge.svg"></a>
-  <a href="LICENSE"><img alt="Apache-2.0" src="https://img.shields.io/badge/licence-Apache--2.0-006fd6"></a>
-  <img alt="Node 22 or newer" src="https://img.shields.io/badge/node-22%2B-0a7d52">
-  <img alt="No packages to install" src="https://img.shields.io/badge/packages-0-0b0c0f">
+  <a href="https://github.com/maddixmhn/arx-arena/actions/workflows/check.yml"><img alt="check" src="https://github.com/maddixmhn/arx-arena/actions/workflows/check.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="Apache-2.0" src="https://img.shields.io/badge/licence-Apache--2.0-0a0a0a"></a>
+  <img alt="Node 22 or newer" src="https://img.shields.io/badge/node-22%2B-0a0a0a">
+  <img alt="No packages to install" src="https://img.shields.io/badge/packages-0-0a0a0a">
 </p>
-<p align="center"><b>English</b> · <a href="README.fa.md">فارسی</a> · <a href="https://tradelab-eosin.vercel.app/desk">Open the desk</a></p>
+<p align="center"><b>English</b> · <a href="README.fa.md">فارسی</a> · <a href="https://arx-arena.vercel.app/desk">Open the desk</a></p>
 
 <p align="center"><img src="web/shots/today.webp" alt="The ten-minute trade with its clock, beside a chart, the calendar, the best hours, position size and a journal" width="100%"></p>
 
-TradeLab is an open trading terminal made of boxes, with an agent that works it for you. Its first box answers one question: **I have ten minutes today, what do I trade?**
+ARX Arena is an open trading terminal made of boxes, with an agent that works it for you. Its first box answers one question: **I have ten minutes today, what do I trade?**
 
 It cannot place orders. It is research, not financial advice, and any trade can lose.
 
 ## The ten-minute trade
 
-New York opens at 9:30. That is when the Nasdaq moves most: about three times its usual ten minutes. TradeLab waits for the first five-minute candle and then leads you.
+New York opens at 9:30. That is when the Nasdaq moves most: about three times its usual ten minutes. ARX Arena waits for the first five-minute candle and then leads you.
 
 | Step | What it says |
 |---|---|
@@ -32,12 +32,12 @@ On the 39 days it could be tested, up to 28 December 2026, the Nasdaq 100 won 27
 ## Start
 
 ```bash
-git clone https://github.com/maddixmhn/tradelab
-cd tradelab
+git clone https://github.com/maddixmhn/arx-arena
+cd arx-arena
 node server.mjs
 ```
 
-Open http://localhost:4600/desk. Node 22 is all you need. With Docker: `docker build -t tradelab . && docker run -p 4600:4600 tradelab`. Or use it [online](https://tradelab-eosin.vercel.app/desk) and choose *Install* in the browser to keep it as an app on a phone, Mac, Windows or Linux.
+Open http://localhost:4600/desk. Node 22 is all you need. With Docker: `docker build -t arx-arena . && docker run -p 4600:4600 arx-arena`. Or use it [online](https://arx-arena.vercel.app/desk) and choose *Install* in the browser to keep it as an app on a phone, Mac, Windows or Linux.
 
 ## The agent
 
@@ -64,9 +64,23 @@ Drag, size and save them on as many desks as you like.
 | **World** | News, calendar, US interest rates, economies since 2000, large traders, 100 years |
 | **Tools** | Robots, library of 500 open projects, world clock, notes |
 
+## The game
+
+<p align="center"><img src="web/shots/arena.webp" alt="A chess board of the last 64 forecasts: white pieces were right, black pieces were wrong" width="100%"></p>
+
+[A chess game against the market](https://arx-arena.vercel.app/arena). White is a team of learners that forecasts every bar before it closes. Black is a brain of the same strength that studies white and says when it will be wrong. The page shows the share right over the last 10, 25, 50, 100 and all bars, beside the usual answer.
+
+What it shows so far: **how far** a price will move can be foreseen a little (55% to 58%, and 62% to 70% when white is surest, on hourly crypto). **Which way** hardly at all (50% to 52%). Every hour a machine writes new forecasts to the [`record`](https://github.com/maddixmhn/arx-arena/tree/record) branch before their result is known. [How the game works](docs/ARENA.md)
+
+## Follow the best trader? Check first
+
+<p align="center"><img src="web/shots/traders.webp" alt="Share of long-record traders, stars of the month and everyone who earned in the next period" width="100%"></p>
+
+[The Traders page](https://arx-arena.vercel.app/traders) reads the public result of 48,927 futures accounts. The 100 best of the last month did **worse** than everyone in the week after: 40% earned, against 60%. Those with a long record did better: 78% against 48%. Paste an address and it tells a real record from one lucky hit. [What it can and cannot show](docs/TRADERS.md)
+
 ## Forecast
 
-For any market and time frame TradeLab gives the range the price should end in, nine times in ten, and shows how often that was true before. On eight markets the range for the next bar held 90% of the time. The *direction* is another matter: it was right about half the time, and the box says so. [The mathematics](docs/FORECAST.md)
+For any market and time frame ARX Arena gives the range the price should end in, nine times in ten, and shows how often that was true before. On eight markets the range for the next bar held 90% of the time. The *direction* is another matter: it was right about half the time, and the box says so. [The mathematics](docs/FORECAST.md)
 
 ## Robots on your own server
 
@@ -79,14 +93,16 @@ TELEGRAM_TOKEN=... TELEGRAM_CHAT=... node robots.mjs robots.json   # or DISCORD_
 ## Use it from Claude, Codex, VS Code or OpenCode
 
 ```bash
-claude mcp add tradelab -- node services/stdio.mjs
+claude mcp add arx-arena -- node services/stdio.mjs
 ```
 
-18 tools, over MCP and a web API without keys: [docs/API.md](docs/API.md).
+19 tools, over MCP and a web API without keys: [docs/API.md](docs/API.md).
 
 ## Documentation
 
 - [The ten-minute trade: rule, test and limits](docs/TEN-MINUTES.md)
+- [The game against the market](docs/ARENA.md)
+- [Following the best traders](docs/TRADERS.md)
 - [How the forecast works](docs/FORECAST.md)
 - [How a signal is tested](docs/METHOD.md)
 - [API and MCP](docs/API.md)

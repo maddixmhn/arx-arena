@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ARX Arena against the market</title>
+<meta name="description" content="A chess game against the market. White forecasts every bar before it closes, and every result stays on the board.">
+<meta property="og:title" content="ARX Arena against the market"><meta property="og:image" content="https://arx-arena.vercel.app/shots/arena.webp"><meta name="theme-color" content="#0a0a0a">
+<link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/base.css"><link rel="stylesheet" href="/arena.css">
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+  <linearGradient id="gw" x1="0" x2="1"><stop offset="0" stop-color="#8f8f8f"/><stop offset=".38" stop-color="#fff"/><stop offset="1" stop-color="#adadad"/></linearGradient>
+  <linearGradient id="gb" x1="0" x2="1"><stop offset="0" stop-color="#050505"/><stop offset=".38" stop-color="#505050"/><stop offset="1" stop-color="#0a0a0a"/></linearGradient>
+  <symbol id="pawn" viewBox="0 0 40 60"><path d="M20 4a9 9 0 0 1 5.6 16c3 .5 4.400 1.700 4.400 3.200 0 1.300-1.500 2.300-4 2.800.4 9 2.500 15 7 20 1.300 1.500 2 3 2 5v2c0 2-6.700 4-15 4S5 55 5 53v-2c0-2 .7-3.500 2-5 4.500-5 6.600-11 7-20-2.500-.5-4-1.500-4-2.800 0-1.500 1.400-2.700 4.400-3.200A9 9 0 0 1 20 4z"/></symbol>
+  <symbol id="king" viewBox="0 0 60 100"><path d="M27 2h6v7h7v6h-7v8c9 1 17 6 17 14 0 9-7 13-10 21h4v5h-5c.500 11 3 17 8 22 2 2 3 4 3 7v3c0 3-9 5-20 5s-20-2-20-5v-3c0-3 1-5 3-7 5-5 7.500-11 8-22h-5v-5h4c-3-8-10-12-10-21 0-8 8-13 17-14v-8h-7V9h7z"/></symbol>
+</defs></svg>
+<header><a class="logo" href="/"><svg viewBox="100 84 312 344" aria-hidden="true"><path fill="currentColor" d="M116,92h66v46h41v-46h66v46h41v-46h66v96L352,236 404,420H306L256,300 206,420H108L160,236 116,188Z"/></svg>ARX Arena</a>
+  <div class="picks"><select id="symbol" aria-label="Market"></select><div class="seg" id="frame" role="group" aria-label="Length of a bar"></div><div class="seg" id="question" role="group" aria-label="Question"></div></div>
+  <nav class="pages"><a href="/desk">Desk</a><a href="/arena" aria-current="page">Game</a><a href="/traders">Traders</a></nav></header>
+<main>
+  <section class="stage" aria-live="off">
+    <div class="side white"><svg class="king" viewBox="100 84 312 344" aria-hidden="true"><path d="M116,92h66v46h41v-46h66v46h41v-46h66v96L352,236 404,420H306L256,300 206,420H108L160,236 116,188Z"/></svg><p>White, our team</p><b class="num" id="w-elo">1500</b><div class="call"><h1 id="call">Setting up the board…</h1><p id="why"></p></div></div>
+    <div class="table"><div class="board" id="board" role="img" aria-label="The last 64 forecasts"></div><div class="clock"><b class="num" id="clock">–</b><span id="clock-what"></span></div></div>
+    <div class="side black"><svg class="king" aria-hidden="true"><use href="#king"/></svg><p>Black, the market</p><b class="num" id="b-elo">1500</b><div class="call"><h2 id="doubt">–</h2><p id="doubt-why"></p></div></div>
+  </section>
+  <section class="scores" id="scores" aria-label="Share of right forecasts"></section>
+  <p class="truth" id="truth"></p>
+  <section class="two"><div><h2>Form of white</h2><p class="dim">Share right over each 100 bars. The dashed line is a coin toss.</p><div id="line"></div></div><div><h2>The team</h2><p class="dim">Each player sees only its own facts. The more often it is right, the more its word counts.</p><table id="team"></table></div></section>
+  <section class="two"><div><h2>Since you came</h2><p class="dim" id="session-note">Each forecast is written here before its bar closes.</p><table id="session"></table></div><div><h2>The public record</h2><p class="dim">Written down by a machine every hour, before the result, and kept in the open.</p><div id="record"><p class="dim">Reading the record…</p></div></div></section>
+  <footer>Research, not financial advice. A right forecast is not a profit: small moves can cost more than they earn. <a href="https://github.com/maddixmhn/arx-arena/blob/main/docs/ARENA.md">How the game works</a></footer>
+</main>
+<script type="module" src="/arena.js"></script>
+</body></html>

@@ -1,4 +1,4 @@
-# What TradeLab uses
+# What ARX Arena uses
 
 | Part | Source | Licence |
 |---|---|---|
@@ -13,6 +13,7 @@
 | Dollar, gold and coins of Tehran | [priceto.day](https://priceto.day), from [margani/pricedb](https://github.com/margani/pricedb) | MIT |
 | Options, funding, mood | Deribit, OKX, alternative.me, CoinGecko | Fetched when you ask |
 | Rates, economies, large traders | US Treasury, World Bank, CFTC | Fetched when you ask |
+| Accounts of traders | [Hyperliquid](https://hyperliquid.xyz), public | Counted once a day |
 | News and calendar | Public feeds; each headline links to its publisher | Fetched when you ask |
 
 The strategies are common published ideas, written here from scratch. No code comes from the projects in [docs/PROJECTS.md](docs/PROJECTS.md).

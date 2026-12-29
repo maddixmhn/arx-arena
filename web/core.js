@@ -13,10 +13,10 @@ export const left = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)), h = M
 /** Fills a box. Parts that do not apply are false or null and are left out. */
 export const put = (box, ...kids) => box.replaceChildren(...kids.flat().filter((k) => k != null && k !== false && k !== ''));
 const waiting = new Map();
-/** Asks TradeLab. Boxes that ask the same at the same time share one request. */
+/** Asks ARX Arena. Boxes that ask the same at the same time share one request. */
 export async function tool(name, input = {}) {
   const q = new URLSearchParams(Object.entries(input).filter(([, v]) => v != null && v !== '')), url = `/api/${name}?${q}`;
-  if (!waiting.has(url)) waiting.set(url, (async () => { const r = await fetch(url), b = await r.json().catch(() => ({ error: 'No answer from TradeLab' })); if (!r.ok) throw new Error(b.error || 'No answer'); return b; })().finally(() => setTimeout(() => waiting.delete(url), 1500)));
+  if (!waiting.has(url)) waiting.set(url, (async () => { const r = await fetch(url), b = await r.json().catch(() => ({ error: 'No answer from ARX Arena' })); if (!r.ok) throw new Error(b.error || 'No answer'); return b; })().finally(() => setTimeout(() => waiting.delete(url), 1500)));
   return waiting.get(url);
 }
 let sound; /** Two short tones. Browsers allow it after the first click on the page. */
@@ -27,5 +27,5 @@ export const color = (v) => getComputedStyle(document.documentElement).getProper
 export function plot(series, { h = 150, y = (v) => short(v), x, zero } = {}) {
   const all = series.flatMap((s) => s.points), xs = all.map((p) => p[0]), ys = [...all.map((p) => p[1]), ...(zero ? [0] : [])], x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), W = 400, X = (v) => ((v - x0) / (x1 - x0 || 1)) * (W - 46), Y = (v) => 8 + (1 - (v - y0) / (y1 - y0 || 1)) * (h - 30);
   return svg('svg', { class: 'plot', viewBox: `0 0 ${W} ${h}`, role: 'img' }, [y1, (y0 + y1) / 2, y0].map((v) => [svg('path', { d: `M0 ${Y(v)}H${W - 46}`, stroke: 'var(--line)' }), svg('text', { x: W - 40, y: Y(v) + 4, text: y(v) })]).flat(), zero && svg('path', { d: `M0 ${Y(0)}H${W - 46}`, stroke: 'var(--ink-2)', 'stroke-dasharray': '3 3' }),
-    series.map((s) => svg('path', { d: `M${s.points.map((p) => `${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join('L')}`, fill: 'none', stroke: s.color || 'var(--blue)', 'stroke-width': 2, 'stroke-linejoin': 'round', 'vector-effect': 'non-scaling-stroke' })), x && [svg('text', { x: 0, y: h - 4, text: x(x0) }), svg('text', { x: W - 46, y: h - 4, 'text-anchor': 'end', text: x(x1) })]);
+    series.map((s) => svg('path', { d: `M${s.points.map((p) => `${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join('L')}`, fill: 'none', stroke: s.color || 'var(--blue)', 'stroke-width': 2, 'stroke-linejoin': 'round', 'vector-effect': 'non-scaling-stroke', ...(s.dash && { 'stroke-dasharray': s.dash }) })), x && [svg('text', { x: 0, y: h - 4, text: x(x0) }), svg('text', { x: W - 46, y: h - 4, 'text-anchor': 'end', text: x(x1) })]);
 }

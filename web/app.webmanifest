@@ -1,1 +1,1 @@
-{"name":"TradeLab","short_name":"TradeLab","start_url":"/desk","display":"standalone","background_color":"#ffffff","theme_color":"#0b0c0f","icons":[{"src":"/mark.svg","sizes":"any","type":"image/svg+xml"}]}
+{"name": "ARX Arena", "short_name": "ARX Arena", "start_url": "/desk", "display": "standalone", "background_color": "#0a0a0a", "theme_color": "#0a0a0a", "icons": [{"src": "/icon.png", "sizes": "512x512", "type": "image/png"}, {"src": "/mark.svg", "sizes": "any", "type": "image/svg+xml"}]}
