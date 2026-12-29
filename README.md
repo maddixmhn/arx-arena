@@ -72,6 +72,12 @@ Drag, size and save them on as many desks as you like.
 
 What it shows so far: **how far** a price will move can be foreseen a little (55% to 58%, and 62% to 70% when white is surest, on hourly crypto). **Which way** hardly at all (50% to 52%). Every hour a machine writes new forecasts to the [`record`](https://github.com/maddixmhn/arx-arena/tree/record) branch before their result is known. [How the game works](docs/ARENA.md)
 
+## Agents that never stop
+
+<p align="center"><img src="web/shots/settings.webp" alt="The desk in glass, with the settings open" width="100%"></p>
+
+The chat is on the left. On the right are the tools, your robots and four agents that wake by themselves: one looks for proven signals, one reads the news, one forecasts and marks itself, and one judges. Give your own agent a goal and a daily budget. The team also wakes on GitHub when your page is closed. And every part of the look is yours: seven designs, or your own. [How it works](docs/AGENTS-TEAM.md)
+
 ## The Seer
 
 <p align="center"><img src="web/shots/seer.webp" alt="Possible futures of the coming year, as a fan of lines" width="100%"></p>
@@ -110,6 +116,7 @@ claude mcp add arx-arena -- node services/stdio.mjs
 
 - [The ten-minute trade: rule, test and limits](docs/TEN-MINUTES.md)
 - [The game against the market](docs/ARENA.md)
+- [Agents that never stop, and settings](docs/AGENTS-TEAM.md)
 - [The Seer](docs/SEER.md)
 - [Following the best traders](docs/TRADERS.md)
 - [How the forecast works](docs/FORECAST.md)

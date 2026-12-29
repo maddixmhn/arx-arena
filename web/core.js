@@ -7,7 +7,9 @@ export const svg = (tag, props = {}, ...kids) => { const e = document.createElem
 export const pct = (x, d = 0) => (x == null ? '–' : `${(x * 100).toFixed(d)}%`), signed = (x, d = 2) => `${x >= 0 ? '+' : ''}${pct(x, d)}`;
 export const money = (x) => (x == null || !Number.isFinite(x) ? '–' : x.toLocaleString('en-US', { maximumFractionDigits: Math.abs(x) >= 1e5 ? 0 : Math.abs(x) >= 100 ? 2 : Math.abs(x) >= 1 ? 4 : 8, minimumFractionDigits: Math.abs(x) >= 1 && Math.abs(x) < 1e5 ? 2 : 0 }));
 export const short = (x) => Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 2 }).format(x), updown = (x) => (x >= 0 ? 'up' : 'down');
-export const clock = (t, s) => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', ...(s && { second: '2-digit' }) });
+/** The clock the user chose in the settings; empty is the clock of the device. */
+export const zone = () => { const z = load('tlLook', {}).zone; return z ? { timeZone: z } : {}; };
+export const clock = (t, s) => new Date(t).toLocaleTimeString('en-GB', { ...zone(), hour: '2-digit', minute: '2-digit', ...(s && { second: '2-digit' }) });
 export const ago = (t) => { const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
 export const left = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), p = (n) => String(n).padStart(2, '0'); return h ? `${h}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}` : `${Math.floor(s / 60)}:${p(s % 60)}`; };
 /** Fills a box. Parts that do not apply are false or null and are left out. */
@@ -20,7 +22,7 @@ export async function tool(name, input = {}) {
   return waiting.get(url);
 }
 let sound; /** Two short tones. Browsers allow it after the first click on the page. */
-export function ring(high = true) { try { sound ??= new AudioContext(); sound.resume(); [0, 0.18].forEach((d, i) => { const o = sound.createOscillator(), g = sound.createGain(); o.frequency.value = high ? 660 + i * 220 : 520 - i * 170; g.gain.setValueAtTime(0.0001, sound.currentTime + d); g.gain.exponentialRampToValueAtTime(0.25, sound.currentTime + d + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, sound.currentTime + d + 0.16); o.connect(g).connect(sound.destination); o.start(sound.currentTime + d); o.stop(sound.currentTime + d + 0.17); }); } catch { /* no sound here */ } }
+export function ring(high = true) { if (load('tlLook', {}).sound === false) return; try { sound ??= new AudioContext(); sound.resume(); [0, 0.18].forEach((d, i) => { const o = sound.createOscillator(), g = sound.createGain(); o.frequency.value = high ? 660 + i * 220 : 520 - i * 170; g.gain.setValueAtTime(0.0001, sound.currentTime + d); g.gain.exponentialRampToValueAtTime(0.25, sound.currentTime + d + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, sound.currentTime + d + 0.16); o.connect(g).connect(sound.destination); o.start(sound.currentTime + d); o.stop(sound.currentTime + d + 0.17); }); } catch { /* no sound here */ } }
 export function tell(title, body, high) { ring(high); if (globalThis.Notification?.permission === 'granted') try { new Notification(title, { body, tag: title }); } catch { /* phones allow this only from a service worker */ } }
 export const color = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 /** Lines over a shared width. series: [{ points: [[x, y]], color, area }] */

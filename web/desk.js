@@ -1,5 +1,7 @@
 import { boxes } from './boxes.js';
-import { builtin, route } from './brain.js';
+import { change, design, look, onLook, panel } from './look.js';
+import { side } from './side.js';
+import { builtin, model, route } from './brain.js';
 import { $, el, load, save, store, tell, tool } from './core.js';
 import { check, KINDS } from './robot-core.js';
 
@@ -31,6 +33,9 @@ const desk = {
   pick(symbol, frame) { const s = String(symbol).toUpperCase(); if (s === cur().symbol && (!frame || frame === cur().frame)) return; cur().symbol = s; if (frames.includes(frame)) cur().frame = frame; if (s.startsWith('IR:')) cur().frame = '1d'; keep(); for (const b of alive.values()) if (b.box.pinned == null || !b.box.pinned) { if (boxes[b.box.type].linked) delete b.box.state.symbol; if (frame || s.startsWith('IR:')) delete b.box.state.frame; b.api.market?.(); } },
   frame(f) { desk.pick(cur().symbol, f); },
   open(type, state = {}) { $('empty').hidden = true; const old = [...alive.values()].find((b) => b.box.type === type && (!state.symbol || b.box.state.symbol === state.symbol)); document.body.dataset.view === 'agent' && innerWidth <= 820 && type === 'trade' && (document.body.dataset.view = 'desk'); if (old) { old.item.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); old.item.classList.remove('new'); void old.item.offsetWidth; old.item.classList.add('new'); return old; } const b = { type, w: boxes[type].w, h: boxes[type].h, state: { ...state } }; cur().boxes.push(b); const made = mount(b, true); keep(); setTimeout(() => made.item.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 80); return made; },
+  /** A design by name, some settings, or nothing to open the panel. */
+  look(what) { if (typeof what === 'string') return design(what); if (what) { change(what); return true; } panel(true); return true; },
+  hire: (o) => crew.hire(o), team: () => crew.team(), notes: () => crew.notes(),
   clear() { [...alive.values()].forEach((b) => b.close()); },
 };
 
@@ -48,7 +53,7 @@ function mount(box, fresh) {
 }
 function show(i) {
   at = i; alive.forEach((b) => b.api.stop?.()); alive.clear(); grid?.destroy(false); $('grid').replaceChildren(); $('grid').className = 'grid-stack';
-  grid = GridStack.init({ column: 24, cellHeight: 44, margin: 5, float: false, handle: '.bar', animate: true, resizable: { handles: 'se,s,e,w,sw' }, columnOpts: { columnMax: 24, breakpoints: [{ w: 819, c: 1 }] } }, $('grid'));
+  grid = GridStack.init({ column: 24, cellHeight: 44, margin: look.gap, float: false, handle: '.bar', animate: true, resizable: { handles: 'se,s,e,w,sw' }, columnOpts: { columnMax: 24, breakpoints: [{ w: 819, c: 1 }] } }, $('grid'));
   grid.batchUpdate(); [...cur().boxes].sort((a, b) => (a.y ?? 1e6) - (b.y ?? 1e6) || (a.x ?? 0) - (b.x ?? 0)).forEach((b) => mount(b)); grid.batchUpdate(false); $('empty').hidden = cur().boxes.length > 0;
   grid.on('change', (_, items) => { if (grid.getColumn() !== 24) return; items.forEach((n) => { const b = n.el.box; if (b) Object.assign(b, { x: n.x, y: n.y, w: n.w, h: n.h }); }); keep(); }); keep(); tabs();
 }
@@ -85,7 +90,9 @@ let narrow = innerWidth <= 820, turnTimer; addEventListener('resize', () => { co
 
 // Start
 if (innerWidth <= 820) document.body.dataset.view = 'desk';
-label(); $('add').onclick = $('add2').onclick = $('empty').querySelector('button').onclick = gallery; $('palette').onclick = finder; document.querySelector('[data-close]').onclick = () => $('gallery').close(); $('new').onclick = () => { desks.push({ name: `Desk ${desks.length + 1}`, symbol: cur().symbol, frame: cur().frame, boxes: [] }); show(desks.length - 1); };
+label(); const crew = side(desk, { add: gallery, find: finder, settings: () => panel(), say, ready: () => saved().length > 0, think: async (prompt) => (await route(saved(), [{ role: 'user', content: prompt }], desk, () => {}, (m, t, d, s) => model(m, t, d, s, true))).text });
+$('empty').querySelector('button').onclick = gallery; $('gear2').onclick = () => panel(); $('palette').onclick = finder; document.querySelector('[data-close]').onclick = () => $('gallery').close(); $('new').onclick = () => { desks.push({ name: `Desk ${desks.length + 1}`, symbol: cur().symbol, frame: cur().frame, boxes: [] }); show(desks.length - 1); };
 document.querySelectorAll('dialog').forEach((d) => { d.onclick = (e) => { if (e.target === d) d.close(); }; }); document.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => { document.body.dataset.view = b.dataset.go; dispatchEvent(new Event('resize')); }; });
-addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); finder(); } }); $('theme').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; store.tlTheme = t; alive.forEach((b) => b.api.theme?.()); };
+addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); finder(); } }); $('theme').onclick = () => change({ theme: document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark' });
+let soon; onLook(() => { cancelAnimationFrame(soon); soon = requestAnimationFrame(() => { if (grid && grid.getMargin() !== look.gap) grid.margin(look.gap); alive.forEach((b) => b.api.theme?.()); }); });
 try { ({ markets, frames } = await tool('markets')); show(at); const [sym, fr] = decodeURIComponent(location.hash.slice(1)).split('/'); if (sym) { history.replaceState(null, '', location.pathname); desk.pick(sym, fr); desk.open('chart', {}); desk.open('signal'); } } catch { $('empty').hidden = false; $('empty').querySelector('h2').textContent = 'ARX Arena does not answer'; $('empty').querySelector('p').textContent = 'Check your connection and load the page again.'; }

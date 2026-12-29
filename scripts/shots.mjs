@@ -27,10 +27,12 @@ async function shot(name, url, [width, height], theme, { at, steps = '', wait = 
   console.log(name, 'past the right edge:', await js(`Math.max(0,...[...document.querySelectorAll('header, main, #agent, h1')].map((e) => Math.round(e.getBoundingClientRect().right - ${width})))`), 'still loading:', await js(`[...document.querySelectorAll('.load')].map((e) => e.closest('.grid-stack-item')?.querySelector('h2').textContent + ': ' + e.textContent).join('; ') || 'none'`));
 }
 await shot('today', '/desk', [1600, 1000], 'dark', { at: 0, steps: ORDER('امروز ۱۰ دقیقه وقت دارم، چی بزنم؟') });
-await shot('world', '/desk', [1600, 1000], 'dark', { at: 1, steps: ORDER('forecast bitcoin'), wait: 1500 });
+await shot('world', '/desk', [1600, 1000], 'dark', { at: 1, steps: ORDER('forecast bitcoin'), wait: 5000 });
 await shot('iran', '/desk', [1600, 1000], 'light', { at: 2, steps: ORDER('حباب سکه چقدره؟') });
 await shot('economy', '/desk', [1600, 1000], 'light', { at: 3 });
 await shot('boxes', '/desk', [1600, 1000], 'dark', { at: 1, steps: "document.getElementById('add').click();" });
+await shot('settings', '/desk', [1600, 1000], 'dark', { at: 1, steps: "document.getElementById('gear2').click();[...document.querySelectorAll('.designs button')].find((b) => b.textContent === 'Glass').click();", wait: 5000 });
+await shot('phone-tools', '/desk', [390, 844], 'dark', { scale: 2, steps: "document.querySelector('[data-go=side]').click();", wait: 4000 });
 await shot('phone', '/desk', [390, 844], 'dark', { scale: 2 });
 await shot('arena', '/arena', [1600, 1000], 'dark', { wait: 9000 });
 await shot('traders', '/traders', [1600, 1000], 'dark', { wait: 2500 });

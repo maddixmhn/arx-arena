@@ -1,3 +1,5 @@
+import { DESIGNS, said, SETTINGS } from './look-core.js';
+import { TEAM } from './team-core.js';
 // The agent. It answers with things it can do: open boxes, change the market, make robots, read tools.
 // Built-in brain: understands orders in English, Persian and Persian in Latin letters. Model brain: any service in the OpenAI format.
 import { clock, load, money, pct, signed, tool } from './core.js';
@@ -20,6 +22,8 @@ export function understand(raw) {
   if (alarm && symbol && level > 0) return { do: 'robot', robot: { kind: 'price', symbol, level, above: !has(t, 'below|under|زیر|پایین|پایینتر|zire|payin\\w*|کمتر') }, fa };
   if (alarm) { const word = raw.match(/["“«]([^"”»]{2,40})["”»]/)?.[1]; return { do: 'robot', robot: word ? { kind: 'news', word } : has(t, 'signal|سیگنال') ? { kind: 'signal' } : { kind: 'opening' }, fa }; }
   if (has(t, 'close all|clear|پاک کن|همه رو ببند|pak kon')) return { do: 'clear', fa };
+  if (has(t, 'theme|design|tarh|zaher|tanzimat|settings|look like|تم|طرح|ظاهر|تنظیمات|شیشه‌ای|شیشه ای')) return { do: 'design', design: said(t), fa };
+  if (has(t, 'team|agents|tim|ajent\\w*|تیم|ایجنت\\w*|agentha')) return { do: 'team', fa };
   const box = DO.find(([, w]) => has(t, w))?.[0]; if (has(t, NOW) && (!box || box === 'signal')) return { do: 'today', fa };
   if (box) return { do: 'open', box, symbol, frame, fa }; if (symbol) return { do: 'look', symbol, frame, fa };
   return { do: 'help', fa };
@@ -29,6 +33,8 @@ export async function builtin(text, desk, step) {
   const o = understand(text), say = (en, fa) => (o.fa ? fa : en); if (o.symbol) desk.pick(o.symbol, o.frame); else if (o.frame) desk.frame(o.frame);
   const symbol = o.symbol || desk.symbol, frame = o.frame || desk.frameNow;
   if (o.do === 'robot') { const r = desk.robots.add(o.robot); desk.open('robots'); return say(`Robot "${r.name}" is on. It works while this page is open.`, `ربات «${r.name}» روشن شد. تا وقتی این صفحه باز است کار می‌کند.`); }
+  if (o.do === 'design') { if (o.design) { desk.look(o.design); return say(`The desk is now "${o.design}". Undo is in Settings.`, `میز شد «${o.design}». برگشت در تنظیمات است.`); } desk.look(); return say('Settings are open. Every change shows at once.', 'تنظیمات باز شد. هر تغییر همان لحظه دیده می‌شود.'); }
+  if (o.do === 'team') { const l = Object.entries(desk.notes()).filter(([, n]) => n.said).map(([k, n]) => `${TEAM[k]?.name || k}: ${n.said}`); return l.length ? l.join('\n') : say('The team is waking up. Ask again in a moment.', 'تیم دارد بیدار می‌شود. کمی بعد بپرس.'); }
   if (o.do === 'clear') { desk.clear(); return say('The desk is empty.', 'میز خالی شد.'); }
   if (o.do === 'today') {
     desk.open('trade'); step('Reading the opening of New York…'); const d = await tool('today'), m = d.rows[0], n = m.now, at = clock(d.open), p = m.past, rec = !p ? '' : say(`It won ${p.wins} of ${p.trades} past days (${m.grade}).`, `${p.wins} روز از ${p.trades} روز گذشته برده است. ${m.grade === 'proven' ? 'ثابت شده' : m.grade === 'promising' ? 'امیدوارکننده است، هنوز ثابت نشده' : 'سابقهٔ ضعیف دارد'}.`);
@@ -56,10 +62,13 @@ export async function route(list, talk, desk, step, ask = model) {
   for (const m of order) try { const text = await ask(m, talk, desk, step); wait.delete(m.url + m.model); return { text, by: m.model }; } catch (e) { if (e.stay) throw e; last = e; wait.set(m.url + m.model, now + 60000); if (m !== order.at(-1)) step(`${m.model} did not answer. Switching…`); }
   throw last;
 }
-export async function model({ url, key, model: name }, talk, desk, step) {
+/** alone: an agent that woke by itself. It may read everything and change nothing. */
+export async function model({ url, key, model: name }, talk, desk, step, alone = false) {
   const { tools } = await (await fetch('/api')).json(), list = Object.entries(tools).map(([n, t]) => ({ type: 'function', function: { name: n, description: t.about, parameters: { type: 'object', properties: t.input, required: t.need } } }));
   list.push({ type: 'function', function: { name: 'open_box', description: `Opens a box on the desk, for a market if given. Boxes: ${Object.entries(boxes).map(([k, b]) => `${k} (${b.about})`).join('; ')}`, parameters: { type: 'object', properties: { box: { type: 'string', enum: Object.keys(boxes) }, symbol: { type: 'string' }, frame: { type: 'string' } }, required: ['box'] } } },
     { type: 'function', function: { name: 'make_robot', description: 'Sets a robot that rings: opening (leads through the ten-minute trade), price (symbol, level, above), signal, news (word).', parameters: { type: 'object', properties: { kind: { type: 'string', enum: ['opening', 'price', 'signal', 'news'] }, symbol: { type: 'string' }, level: { type: 'number' }, above: { type: 'boolean' }, word: { type: 'string' } }, required: ['kind'] } } });
+  list.push({ type: 'function', function: { name: 'hire_agent', description: 'Hires an agent that never stops: it wakes by itself, works on its goal and writes notes. Only when the user asks for it.', parameters: { type: 'object', properties: { name: { type: 'string' }, goal: { type: 'string' }, every: { type: 'number', description: 'minutes between two wakes' }, budget: { type: 'number', description: 'times a day' } }, required: ['goal'] } } }, { type: 'function', function: { name: 'team_notes', description: 'The latest notes of the agents that work by themselves.', parameters: { type: 'object', properties: {} } } }, { type: 'function', function: { name: 'change_look', description: 'Changes the look of the desk: a ready design, or single settings.', parameters: { type: 'object', properties: { design: { type: 'string', enum: Object.keys(DESIGNS) }, settings: { type: 'object', properties: Object.fromEntries(Object.entries(SETTINGS).filter(([k]) => k !== 'css').map(([k, [, r]]) => [k, r === 'on' ? { type: 'boolean' } : r === 'hex' ? { type: 'string', description: '#rrggbb' } : r.list ? { type: 'string', enum: r.list } : { type: 'number', minimum: r.min, maximum: r.max }])) } } } } });
+  const reads = new Set([...Object.keys(tools), 'team_notes']); if (alone) list.splice(0, list.length, ...list.filter((x) => reads.has(x.function.name)));
   const all = [{ role: 'system', content: `${RULES}\nMarket of the desk: ${desk.symbol}, ${desk.frameNow}. Now: ${new Date().toString()}.` }, ...talk];
   for (let turn = 0; turn < 8; turn++) {
     const r = await fetch(`${url.replace(/\/+$/, '')}/chat/completions`, { method: 'POST', signal: AbortSignal.timeout(180000), headers: { 'content-type': 'application/json', ...(key && { authorization: `Bearer ${key}` }) }, body: JSON.stringify({ model: name, messages: all, tools: list }) });
@@ -68,7 +77,7 @@ export async function model({ url, key, model: name }, talk, desk, step) {
     all.push(m);
     for (const c of m.tool_calls) {
       const n = c.function.name; step(n === 'open_box' ? 'Opening a box…' : n === 'make_robot' ? 'Building a robot…' : `Reading ${n}…`); let out;
-      try { const a = JSON.parse(c.function.arguments || '{}'); if (n === 'open_box') { if (!Object.hasOwn(boxes, a.box)) throw new Error('No such box'); if (a.symbol) desk.pick(String(a.symbol), a.frame); desk.open(a.box); out = { done: true }; } else if (n === 'make_robot') { out = { made: desk.robots.add(a).name }; } else { out = await tool(n, a); if (out.ideas) out.ideas = out.ideas.filter((i) => i.proven || i.age != null); if (out.bars?.length > 60) out.bars = out.bars.slice(-60); } } catch (e) { out = { error: e.message }; }
+      try { const a = JSON.parse(c.function.arguments || '{}'); if (alone && !reads.has(n)) throw new Error('An agent that works by itself only reads'); if (n === 'open_box') { if (!Object.hasOwn(boxes, a.box)) throw new Error('No such box'); if (a.symbol) desk.pick(String(a.symbol), a.frame); desk.open(a.box); out = { done: true }; } else if (n === 'hire_agent') out = { hired: desk.hire(a).name }; else if (n === 'team_notes') out = desk.notes(); else if (n === 'change_look') { if (a.design) desk.look(String(a.design)); if (a.settings) { delete a.settings.css; desk.look(a.settings); } out = { done: true }; } else if (n === 'make_robot') { out = { made: desk.robots.add(a).name }; } else { out = await tool(n, a); if (out.ideas) out.ideas = out.ideas.filter((i) => i.proven || i.age != null); if (out.bars?.length > 60) out.bars = out.bars.slice(-60); } } catch (e) { out = { error: e.message }; }
       all.push({ role: 'tool', tool_call_id: c.id, content: JSON.stringify(out).slice(0, 24000) });
     }
   }
