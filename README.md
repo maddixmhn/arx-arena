@@ -7,7 +7,7 @@
   <img alt="Node 22 or newer" src="https://img.shields.io/badge/node-22%2B-0a7d52">
   <img alt="No packages to install" src="https://img.shields.io/badge/packages-0-0b0c0f">
 </p>
-<p align="center"><b>English</b> · <a href="README.fa.md">فارسی</a> · <a href="LIVE/desk">Open the desk</a></p>
+<p align="center"><b>English</b> · <a href="README.fa.md">فارسی</a> · <a href="https://tradelab-eosin.vercel.app/desk">Open the desk</a></p>
 
 <p align="center"><img src="web/shots/desk.webp" alt="The TradeLab desk: chart with entry, stop and target, the decision, and the evidence for each strategy" width="100%"></p>
 

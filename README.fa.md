@@ -4,7 +4,7 @@
 
 همهٔ بازارها روی یک صفحه، با سیگنال‌هایی که اول باید خودشان را ثابت کنند.
 
-[English](README.md) · [باز کردن میز کار](LIVE/desk)
+[English](README.md) · [باز کردن میز کار](https://tradelab-eosin.vercel.app/desk)
 
 ![میز کار تریدلب](web/shots/desk.webp)
 

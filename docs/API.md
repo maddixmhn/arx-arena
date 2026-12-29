@@ -34,4 +34,4 @@ OpenCode, `opencode.json`:
 { "mcp": { "tradelab": { "type": "local", "command": ["node", "services/stdio.mjs"] } } }
 ```
 
-On your own server, use its address instead: `https://your-server/api/mcp`.
+Without installing anything: `https://tradelab-eosin.vercel.app/api/mcp`. On your own server, use its address.
