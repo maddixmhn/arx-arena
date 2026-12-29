@@ -4,3 +4,6 @@ node_modules/
 .DS_Store
 
 crew-demo.html
+
+/packaging/dist/
+/packaging/src-tauri/target/
