@@ -12,9 +12,9 @@ cat > app/src/main/res/xml/file_paths.xml <<'XML'
     <cache-path name="updates" path="updates/" />
 </paths>
 XML
-sed -i "s/versionCode 1$/versionCode $1/; s/versionName \"1.0\"/versionName \"${GITHUB_REF_NAME#v}\"/" app/build.gradle
+sed -i "s/versionCode 1$/versionCode $1/; s/versionName \"1.0\"/versionName \"${VERSION#v}\"/" app/build.gradle
 grep -F "versionCode $1" app/build.gradle
-grep -F "versionName \"${GITHUB_REF_NAME#v}\"" app/build.gradle
+grep -F "versionName \"${VERSION#v}\"" app/build.gradle
 for dir in app/src/main/res/mipmap-*dpi; do
   cp ../dist/icon.png "$dir/ic_launcher.png"
   cp ../dist/icon.png "$dir/ic_launcher_round.png"
