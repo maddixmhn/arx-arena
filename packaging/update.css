@@ -1,0 +1,8 @@
+#arx-update{box-sizing:border-box;width:min(28rem,92vw);max-height:85vh;margin:auto;padding:22px;background:#101010;color:white;border:1px solid #777;scrollbar-width:none}
+#arx-update::backdrop{background:#000a}
+#arx-update h2{font-size:20px;margin:0}
+#arx-update p{font:16px/1.5 system-ui;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;max-height:40vh;overflow:auto;scrollbar-width:none}
+#arx-update footer{display:flex;gap:12px;justify-content:end;flex-wrap:wrap;margin-top:18px}
+#arx-update button{padding:10px 12px;min-height:44px;background:#111;color:white;border:1px solid #888;font:inherit}
+#arx-update button:last-child{background:white;color:black}
+#arx-update button:disabled{opacity:.6}

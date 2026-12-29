@@ -1,0 +1,28 @@
+name: arx-arena
+arch: amd64
+platform: linux
+version: "${GITHUB_REF_NAME}"
+maintainer: ARX
+description: Live charts and trading research
+license: Apache-2.0
+homepage: https://github.com/maddixmhn/arx-arena
+overrides:
+  deb:
+    depends: [libwebkit2gtk-4.1-0, libgtk-3-0]
+  rpm:
+    depends: [webkit2gtk4.1, gtk3]
+  archlinux:
+    depends: [webkit2gtk-4.1, gtk3]
+contents:
+  - src: packaging/src-tauri/target/release/arx-arena
+    dst: /usr/bin/arx-arena
+    file_info:
+      mode: 0755
+  - src: web/icon.png
+    dst: /usr/share/icons/hicolor/512x512/apps/arx-arena.png
+  - src: packaging/arx-arena.desktop
+    dst: /usr/share/applications/arx-arena.desktop
+  - src: LICENSE
+    dst: /usr/share/licenses/arx-arena/LICENSE
+  - src: NOTICE.md
+    dst: /usr/share/licenses/arx-arena/NOTICE.md
