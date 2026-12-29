@@ -34,6 +34,8 @@ await shot('boxes', '/desk', [1600, 1000], 'dark', { at: 1, steps: "document.get
 await shot('phone', '/desk', [390, 844], 'dark', { scale: 2 });
 await shot('arena', '/arena', [1600, 1000], 'dark', { wait: 9000 });
 await shot('traders', '/traders', [1600, 1000], 'dark', { wait: 2500 });
+await shot('seer', '/seer', [1600, 1000], 'dark', { wait: 9000 });
+await shot('seer-phone', '/seer', [390, 844], 'dark', { scale: 2, wait: 9000 });
 await shot('arena-phone', '/arena', [390, 844], 'dark', { scale: 2, wait: 9000 });
 if (fs.existsSync('web/index.html')) { await shot('home', '/', [1440, 900], 'light'); await shot('home-phone', '/', [390, 844], 'light', { scale: 2 }); }
 console.log('page errors:', errors.length ? errors : 'none'); ws.close(); p.kill(); await sleep(300); fs.rmSync(profile, { recursive: true, force: true });

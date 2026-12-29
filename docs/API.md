@@ -5,6 +5,8 @@ All answers are JSON. No key is needed. Errors are `{"error": "..."}` with statu
 | Address | Answers |
 |---|---|
 | `GET /api/today` | The ten-minute trade: the step now, side, entry, stop, when to close, and the past |
+| `GET /api/seer?symbol=^GSPC` | The coming year in chances, with its record |
+| `GET /api/sayings` | Old sayings of Wall Street, tested |
 | `GET /api/arena?symbol=BTCUSDT&frame=1h&question=direction` | The game against the market: next forecast and share right over 10, 25, 50, 100 and all. `question` is `direction` or `size` |
 | `GET /api/hours?symbol=^IXIC&minutes=10` | Times of day when a market moves most |
 | `GET /api/forecast?symbol=BTCUSDT&frame=1h` | The 90% range and the direction, with their record |
@@ -16,7 +18,7 @@ All answers are JSON. No key is needed. Errors are `{"error": "..."}` with statu
 | `GET /api/news?topic=crypto` | `markets`, `crypto`, `economy` or `iran` |
 | `calendar` `options` `funding` `book` `mood` | Events, options, funding, order book, fear and greed |
 | `rates` `economy` `positions` `find` | US yields, countries, large traders, search. `GET /api` lists every input |
-| `POST /api/mcp` | The same 19 as MCP tools, over streamable HTTP |
+| `POST /api/mcp` | The same 21 as MCP tools, over streamable HTTP |
 
 Time frames: `1s` `1m` `5m` `15m` `1h` `4h` `1d` `1w` `1mo` `1y`. `1s` and `4h` are for crypto only.
 

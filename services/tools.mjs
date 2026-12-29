@@ -5,6 +5,7 @@ import { game, QUESTIONS, score } from '../engine/arena.mjs';
 import { decide } from '../engine/decide.mjs';
 import { forecast, touch } from '../engine/forecast.mjs';
 import { strategies } from '../engine/strategies.mjs';
+import { foretell, sayings, trial } from '../engine/seer.mjs';
 import { windows } from '../engine/session.mjs';
 import * as sources from './sources.mjs';
 import { today } from './today.mjs';
@@ -43,6 +44,19 @@ export const tools = {
       for (let i = 100; i <= m.length; i += step) line.push([m[i - 1].time, m.slice(i - 100, i).reduce((a, x) => a + x.right, 0) / 100]);
       return { market: c.market, frame: f, question, ask: QUESTIONS[question], price: b.at(-1).close, now: c.moving?.close ?? b.at(-1).close, from: b.at(-1).time, opens: c.moving?.time ?? null, length: ms, white: g.white, black: g.black, ...score(m), line, board: m.slice(-64).map((x) => ({ t: x.time, p: x.p, y: x.y, r: x.right })), next: { ...g.next, players: g.next.players.map((p, k) => ({ ...p, right: score(m.map((x) => ({ right: x.players[k], base: 0, p: 0.5 }))).windows.map((w) => w.right) })) } };
     },
+  },
+  seer: {
+    about: 'The coming year of a market, told as chances: thousands of possible futures built from its real past. For a week, a month, a quarter, half a year and a year it gives the chance of a rise and the range, the chance of falls and rises on the way, and how often such ranges were right in every past year that could be tested. It never gives one single price.',
+    input: { symbol }, need: ['symbol'],
+    async run({ symbol: s }) {
+      const { market, bars } = await candles(s, '1d', { count: 30000 }); if (bars.length < 400) throw new Refused('The Seer needs at least 400 days of history');
+      const c = bars.map((b) => b.close), y = market.source === 'binance' ? 365 : market.source === 'iran' ? 300 : 252, every = Math.max(Math.round(y / 4), Math.ceil(c.length / 90));
+      return { market, from: bars.at(-1).time, since: bars[0].time, days: c.length, ...foretell(c, y, { paths: 1500 }), tested: Object.fromEntries(['month', 'year'].map((k) => [k, trial(c, y, k, { every, paths: 250 })])) };
+    },
+  },
+  sayings: {
+    about: 'Old sayings of Wall Street against 100 years of US shares, and against the last 30 years: which hold, and which are only words.', input: {},
+    async run() { const { bars } = await candles('^GSPC', '1d', { count: 30000 }), late = sayings(bars.slice(-7760)); return { since: bars[0].time, sayings: sayings(bars).map((x, i) => ({ ...x, lately: late[i].verdict })) }; },
   },
   hours: {
     about: 'The times of day when a market moves most in the next minutes, in minutes after midnight UTC, against its usual move and against the cost of a trade.', input: { symbol, minutes: { type: 'number', description: 'Length of the trade, 5 to 120. Default 10.' } }, need: ['symbol'],

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Seer: the coming year, in chances. ARX Arena</title>
+<meta name="description" content="Thousands of possible futures from the real past, checked against every year it could have foretold.">
+<meta name="theme-color" content="#0a0a0a"><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/base.css"><link rel="stylesheet" href="/arena.css">
+</head>
+<body class="seer">
+<header><a class="logo" href="/"><svg viewBox="100 84 312 344" aria-hidden="true"><path fill="currentColor" d="M116,92h66v46h41v-46h66v46h41v-46h66v96L352,236 404,420H306L256,300 206,420H108L160,236 116,188Z"/></svg>ARX Arena</a><nav class="pages"><a href="/desk">Desk</a><a href="/arena">Game</a><a href="/traders">Traders</a><a href="/seer" aria-current="page">Seer</a></nav></header>
+<main>
+  <section class="oracle"><canvas id="fan" role="img" aria-label="Possible futures of the coming year"></canvas>
+    <div class="ask-seer"><h1 id="say">What will the year bring?</h1><p id="more">Thousands of futures, each built from pieces of the real past. Until the day comes, all of them are possible.</p><label class="sr" for="symbol">Market</label><select id="symbol"></select></div>
+    <div class="axis" id="axis"></div></section>
+  <section class="scores" id="spans" aria-label="Chance of a rise"></section>
+  <p class="truth" id="truth"></p>
+  <section class="two"><div><h2>On the way</h2><p class="dim">The end of the year is one thing. What you live through is another.</p><table id="way"></table></div><div><h2>Sealed</h2><p class="dim">Once a week the Seer writes its words down in public. They are opened on their day and cannot be changed.</p><div id="seals"></div></div></section>
+  <section class="two one"><div><h2>What the old traders said</h2><p class="dim">Sayings of Wall Street against every day of US shares since 1926, and the last 30 years.</p><table id="sayings"></table></div></section>
+  <footer>Research, not financial advice. The Seer knows only the past of the price. War, law and invention can bring a year that no past year was like. <a href="https://github.com/maddixmhn/arx-arena/blob/main/docs/SEER.md">How it works</a></footer>
+</main>
+<script type="module" src="/seer.js"></script>
+</body></html>

@@ -72,6 +72,12 @@ Drag, size and save them on as many desks as you like.
 
 What it shows so far: **how far** a price will move can be foreseen a little (55% to 58%, and 62% to 70% when white is surest, on hourly crypto). **Which way** hardly at all (50% to 52%). Every hour a machine writes new forecasts to the [`record`](https://github.com/maddixmhn/arx-arena/tree/record) branch before their result is known. [How the game works](docs/ARENA.md)
 
+## The Seer
+
+<p align="center"><img src="web/shots/seer.webp" alt="Possible futures of the coming year, as a fan of lines" width="100%"></p>
+
+[The coming year, told as chances](https://arx-arena.vercel.app/seer). Thousands of futures are built from the real past. Sent back in time 190 times since 1926, its 90% range for the next year of the S&P 500 held 95% of the time. Each week its words are sealed in public and opened on their day. It also puts old Wall Street sayings to the test. [How it works](docs/SEER.md)
+
 ## Follow the best trader? Check first
 
 <p align="center"><img src="web/shots/traders.webp" alt="Share of long-record traders, stars of the month and everyone who earned in the next period" width="100%"></p>
@@ -90,18 +96,21 @@ Robots on the page work while it is open. To run them day and night, save them f
 TELEGRAM_TOKEN=... TELEGRAM_CHAT=... node robots.mjs robots.json   # or DISCORD_WEBHOOK=...
 ```
 
+To keep them awake for free without a server, put them on Cloudflare: [`worker/index.js`](worker/index.js) wakes every two minutes.
+
 ## Use it from Claude, Codex, VS Code or OpenCode
 
 ```bash
 claude mcp add arx-arena -- node services/stdio.mjs
 ```
 
-19 tools, over MCP and a web API without keys: [docs/API.md](docs/API.md).
+21 tools, over MCP and a web API without keys: [docs/API.md](docs/API.md).
 
 ## Documentation
 
 - [The ten-minute trade: rule, test and limits](docs/TEN-MINUTES.md)
 - [The game against the market](docs/ARENA.md)
+- [The Seer](docs/SEER.md)
 - [Following the best traders](docs/TRADERS.md)
 - [How the forecast works](docs/FORECAST.md)
 - [How a signal is tested](docs/METHOD.md)

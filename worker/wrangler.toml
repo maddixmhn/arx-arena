@@ -1,0 +1,8 @@
+name = "arx-arena-robots"
+main = "index.js"
+compatibility_date = "2026-12-01"
+[triggers]
+crons = ["*/2 * * * *"]
+[[kv_namespaces]]
+binding = "MEMORY"
+id = "put the id here"
