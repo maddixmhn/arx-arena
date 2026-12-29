@@ -101,7 +101,8 @@ jobs:
           path: packaging/android/app/build/outputs/apk/release/app-release-unsigned.apk
           if-no-files-found: error
   install:
-    needs: desktop
+    needs: [check, desktop]
+    if: ${{ !cancelled() && needs.check.result == 'success' }}  # a missing Mac must not stop the others
     strategy:
       fail-fast: false
       matrix:
@@ -122,6 +123,7 @@ jobs:
             ldd /usr/bin/arx-arena > /tmp/libs; ! grep "not found" /tmp/libs'
   collect:
     needs: [install, android]
+    if: ${{ !cancelled() && needs.install.result == 'success' && needs.android.result == 'success' }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -137,7 +139,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with: { name: arena-release, path: out }
   publish:
-    if: github.ref_type == 'tag'
+    if: ${{ !cancelled() && github.ref_type == 'tag' && needs.collect.result == 'success' }}
     needs: collect
     runs-on: ubuntu-24.04
     permissions:
