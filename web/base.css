@@ -1,7 +1,7 @@
 @font-face { font-family: Manrope; src: url(/fonts/manrope.woff2) format('woff2'); font-weight: 200 800; font-display: swap; }
 @font-face { font-family: Vazirmatn; src: url(/fonts/vazirmatn.woff2) format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+0600-06FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
-:root { color-scheme: light; --bg: #fff; --panel: #fff; --soft: #f2f2f2; --line: #e0e0e0; --ink: #0a0a0a; --ink-2: #636363; --blue: #0a0a0a; --blue-soft: #ececec; --up: #0a0a0a; --up-soft: #e6e6e6; --down: #767676; --down-soft: #f2f2f2; --radius: 14px; }
-[data-theme=dark] { color-scheme: dark; --bg: #0a0a0a; --panel: #111; --soft: #1c1c1c; --line: #2a2a2a; --ink: #fafafa; --ink-2: #a3a3a3; --blue: #fafafa; --blue-soft: #242424; --up: #fafafa; --up-soft: #303030; --down: #8a8a8a; --down-soft: #1a1a1a; }
+:root { color-scheme: light; --bg: #fff; --panel: #fff; --soft: #f2f2f2; --line: #e0e0e0; --ink: #0a0a0a; --ink-2: #636363; --blue: #0a0a0a; --blue-soft: #ececec; --rise: #0a9d74; --fall: #d9344a; --up: #0a0a0a; --up-soft: #e6e6e6; --down: #767676; --down-soft: #f2f2f2; --radius: 14px; }
+[data-theme=dark] { color-scheme: dark; --bg: #0a0a0a; --panel: #111; --soft: #1c1c1c; --line: #2a2a2a; --ink: #fafafa; --ink-2: #a3a3a3; --blue: #fafafa; --blue-soft: #242424; --rise: #1fb584; --fall: #ef5063; --up: #fafafa; --up-soft: #303030; --down: #8a8a8a; --down-soft: #1a1a1a; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 500 15px/1.55 Manrope, Vazirmatn, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 h1, h2, h3, p { margin: 0; } h1, h2, h3 { font-weight: 600; letter-spacing: -.035em; line-height: 1.06; text-wrap: balance; }
