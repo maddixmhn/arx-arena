@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import test, { afterEach } from 'node:test';
-import { candles, clean, yearly } from '../engine/data.mjs';
+import { candles, clean, MARKETS, yearly } from '../engine/data.mjs';
 import { handle } from '../services/http.mjs';
 import { answer } from '../services/mcp.mjs';
+import { readFeed } from '../services/sources.mjs';
 import { walk } from './engine.test.mjs';
 
 const real = globalThis.fetch;
@@ -51,7 +52,17 @@ test('the API gives a full signal, and plain errors', async () => {
 test('a scan survives one dead source', async () => {
   prices(); const good = globalThis.fetch;
   globalThis.fetch = async (u) => (String(u).includes('BTCUSDT') ? new Response('', { status: 500 }) : good(u));
-  const { body } = await get('scan'); assert.equal(body.rows.length, 17); assert.equal(body.rows.at(-1).action, 'no data');
+  const { body } = await get('scan'); assert.equal(body.rows.length, MARKETS.length); assert.equal(body.rows.at(-1).action, 'no data');
+});
+
+test('prices of Tehran start each day where the last one ended', async () => {
+  globalThis.fetch = async () => Response.json({ result: [{ price: 100, high: 101, low: 99, time: '2026-01-01T00:00:00Z' }, { price: 110, high: 111, low: 105, time: '2026-01-02T00:00:00Z' }] });
+  const { bars } = await candles('ir:usd'); assert.deepEqual(bars.map((b) => [b.open, b.low, b.close]), [[100, 99, 100], [100, 100, 110]]);
+});
+
+test('news keeps text only and refuses links that are not web addresses', () => {
+  const xml = '<rss><item><title><![CDATA[Gold &amp; <b>oil</b>]]></title><link>https://a.b/c</link><pubDate>Mon, 28 Dec 2026 10:00:00 GMT</pubDate></item><item><title>Bad</title><link>javascript:alert(1)</link></item></rss>';
+  assert.deepEqual(readFeed(xml, 'X'), [{ title: 'Gold & oil', link: 'https://a.b/c', time: Date.UTC(2026, 11, 28, 10), source: 'X' }]);
 });
 
 test('MCP works over the web and over standard input', async () => {
@@ -64,5 +75,5 @@ test('MCP works over the web and over standard input', async () => {
   assert.equal((await answer({ jsonrpc: '2.0', id: 4, method: 'nope' })).error.code, -32601);
   const p = spawn(process.execPath, ['services/stdio.mjs'], { cwd: new URL('..', import.meta.url) }); let out = '';
   p.stdout.on('data', (d) => { out += d; }); p.stdin.end('oops\n{"jsonrpc":"2.0","id":9,"method":"tools/list"}\n'); await new Promise((r) => p.on('close', r));
-  const lines = out.trim().split('\n').map((l) => JSON.parse(l)); assert.equal(lines[0].error.code, -32700); assert.equal(lines[1].result.tools.length, 5);
+  const lines = out.trim().split('\n').map((l) => JSON.parse(l)); assert.equal(lines[0].error.code, -32700); assert.equal(lines[1].result.tools.length, 18);
 });

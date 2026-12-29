@@ -1,0 +1,4 @@
+[
+  { "name": "Ten-minute trade", "kind": "opening", "on": true },
+  { "name": "Proven signals", "kind": "signal", "on": true }
+]

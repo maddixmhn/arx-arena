@@ -4,12 +4,18 @@ All answers are JSON. No key is needed. Errors are `{"error": "..."}` with statu
 
 | Address | Answers |
 |---|---|
+| `GET /api/today` | The ten-minute trade: the step now, side, entry, stop, when to close, and the past |
+| `GET /api/hours?symbol=^IXIC&minutes=10` | Times of day when a market moves most |
+| `GET /api/forecast?symbol=BTCUSDT&frame=1h` | The 90% range and the direction, with their record |
 | `GET /api/markets` | Markets, time frames, strategies |
 | `GET /api/candles?symbol=BTCUSDT&frame=1h&count=500` | Prices, with the moving bar apart |
 | `GET /api/signal?symbol=^GSPC&frame=1d&account=10000&risk=1` | Long, short or no trade, with the evidence for all 20 ideas |
 | `GET /api/scan?frame=1d` | The signal of every listed market |
 | `GET /api/history?part=us_market_daily` | A century in figures |
-| `POST /api/mcp` | The same five as MCP tools, over streamable HTTP |
+| `GET /api/news?topic=crypto` | `markets`, `crypto`, `economy` or `iran` |
+| `calendar` `options` `funding` `book` `mood` | Events, options, funding, order book, fear and greed |
+| `rates` `economy` `positions` `find` | US yields, countries, large traders, search. `GET /api` lists every input |
+| `POST /api/mcp` | The same 18 as MCP tools, over streamable HTTP |
 
 Time frames: `1s` `1m` `5m` `15m` `1h` `4h` `1d` `1w` `1mo` `1y`. `1s` and `4h` are for crypto only.
 

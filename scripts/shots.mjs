@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const [chrome, out, base = 'http://localhost:4600'] = process.argv.slice(2), profile = fs.mkdtempSync(path.join(os.tmpdir(), 'tl-')), port = 9333;
+const [chrome, out, base = 'http://localhost:4600'] = process.argv.slice(2), profile = fs.mkdtempSync(path.join(os.tmpdir(), 'tl-')), port = 9300 + (process.pid % 600);
 const p = spawn(chrome, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let page; for (let i = 0; i < 120 && !page; i++) { await sleep(300); page = await fetch(`http://127.0.0.1:${port}/json`).then((r) => r.json()).then((l) => l.find((t) => t.type === 'page')).catch(() => null); }
@@ -15,22 +15,22 @@ await new Promise((r) => { ws.onopen = r; });
 const send = (method, params = {}) => new Promise((r) => { wait.set(++id, r); ws.send(JSON.stringify({ id, method, params })); });
 const js = async (expression) => (await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result?.value;
 await send('Page.enable'); await send('Runtime.enable');
-async function shot(name, url, [width, height], theme, steps = '', scale = 1) {
+const ORDER = (t) => `document.getElementById('question').value=${JSON.stringify(t)};document.getElementById('ask').requestSubmit();`, only = process.argv.slice(5);
+/** Opens a page fresh, waits until nothing is loading, does the steps and saves a picture. */
+async function shot(name, url, [width, height], theme, { at, steps = '', wait = 0, scale = 1 } = {}) {
+  if (only.length && !only.includes(name)) return;
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: scale, mobile: width < 700 });
-  await send('Page.navigate', { url: 'about:blank' }); await send('Page.navigate', { url: base + url }); await sleep(700);
-  await js(`localStorage.tlTheme='${theme}'`); await send('Page.reload'); await sleep(600);
-  for (let i = 0; i < 50; i++) { await sleep(300); if (await js(`document.readyState==='complete' && (!document.getElementById('decision') || document.querySelectorAll('#p-evidence tr').length>5)`)) break; }
-  if (steps) await js(steps); await sleep(900);
+  await send('Page.navigate', { url: `${base}/mark.svg` }); await sleep(400); await js(`localStorage.clear();localStorage.tlTheme='${theme}';${at ? `localStorage.tlAt=${at};` : ''}`); await send('Page.navigate', { url: base + url });
+  const settle = async () => { for (let i = 0; i < 45; i++) { await sleep(400); if (await js(`document.readyState==='complete' && !document.querySelector('.load,.step') && (!document.getElementById('grid') || document.querySelectorAll('.grid-stack-item').length>0)`)) break; } };
+  await settle(); if (steps) { await js(steps); await sleep(600); await settle(); } await sleep(900 + wait);
   const { data } = await send('Page.captureScreenshot', { format: 'webp', quality: 88 }); fs.writeFileSync(path.join(out, `${name}.webp`), Buffer.from(data, 'base64'));
-  console.log(name, 'past the right edge:', await js(`Math.max(...[...document.querySelectorAll('header, main, main > *, h1')].map((e) => e.getBoundingClientRect().right)) - ${width}`), 'small targets:', await js(`[...document.querySelectorAll('button,a,input')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.height&&r.height<24}).length`));
+  console.log(name, 'past the right edge:', await js(`Math.max(0,...[...document.querySelectorAll('header, main, #agent, h1')].map((e) => Math.round(e.getBoundingClientRect().right - ${width})))`), 'still loading:', await js(`[...document.querySelectorAll('.load')].map((e) => e.closest('.grid-stack-item')?.querySelector('h2').textContent + ': ' + e.textContent).join('; ') || 'none'`));
 }
-const click = (s) => `document.querySelector('${s}').click();`, pause = (ms) => `await new Promise(r=>setTimeout(r,${ms}));`;
-await shot('desk', '/desk#%5EIXIC/1d', [1440, 900], 'light');
-await shot('desk-dark', '/desk#GC=F/1d', [1440, 900], 'dark', `(async()=>{${click('#scan')}${pause(7000)}})()`);
-await shot('robots', '/desk#AAPL/1d', [1440, 900], 'light', `(async()=>{${click('#t-robots')}${click('#p-robots .main')}${pause(6500)}})()`);
-await shot('century', '/desk#%5EGSPC/1mo', [1440, 900], 'dark', `(async()=>{${click('#t-history')}${pause(1500)}})()`);
-await shot('connect', '/desk#BTCUSDT/1h', [1440, 900], 'light', click('#connect'));
-await shot('phone', '/desk#BTCUSDT/1d', [390, 844], 'dark', '', 2);
-await shot('phone-decision', '/desk#%5EIXIC/1d', [390, 844], 'light', click('[data-go=side]'), 2);
-if (fs.existsSync('web/index.html')) { await shot('home', '/', [1440, 900], 'light', pause(1).replace('await ', '')); await shot('home-phone', '/', [390, 844], 'light', '', 2); }
+await shot('today', '/desk', [1600, 1000], 'dark', { at: 0, steps: ORDER('امروز ۱۰ دقیقه وقت دارم، چی بزنم؟') });
+await shot('world', '/desk', [1600, 1000], 'dark', { at: 1, steps: ORDER('forecast bitcoin'), wait: 1500 });
+await shot('iran', '/desk', [1600, 1000], 'light', { at: 2, steps: ORDER('حباب سکه چقدره؟') });
+await shot('economy', '/desk', [1600, 1000], 'light', { at: 3 });
+await shot('boxes', '/desk', [1600, 1000], 'dark', { at: 1, steps: "document.getElementById('add').click();" });
+await shot('phone', '/desk', [390, 844], 'dark', { scale: 2 });
+if (fs.existsSync('web/index.html')) { await shot('home', '/', [1440, 900], 'light'); await shot('home-phone', '/', [390, 844], 'light', { scale: 2 }); }
 console.log('page errors:', errors.length ? errors : 'none'); ws.close(); p.kill(); await sleep(300); fs.rmSync(profile, { recursive: true, force: true });

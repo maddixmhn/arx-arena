@@ -1,6 +1,6 @@
 <p align="center"><img src="web/mark.svg" width="72" alt=""></p>
 <h1 align="center">TradeLab</h1>
-<p align="center">Every market on one screen. Signals that had to prove themselves first.</p>
+<p align="center">Ten minutes a day: when to come, long or short, and when to close.</p>
 <p align="center">
   <a href="https://github.com/maddixmhn/tradelab/actions/workflows/check.yml"><img alt="check" src="https://github.com/maddixmhn/tradelab/actions/workflows/check.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="Apache-2.0" src="https://img.shields.io/badge/licence-Apache--2.0-006fd6"></a>
@@ -9,13 +9,27 @@
 </p>
 <p align="center"><b>English</b> · <a href="README.fa.md">فارسی</a> · <a href="https://tradelab-eosin.vercel.app/desk">Open the desk</a></p>
 
-<p align="center"><img src="web/shots/desk.webp" alt="The TradeLab desk: chart with entry, stop and target, the decision, and the evidence for each strategy" width="100%"></p>
+<p align="center"><img src="web/shots/today.webp" alt="The ten-minute trade with its clock, beside a chart, the calendar, the best hours, position size and a journal" width="100%"></p>
 
-TradeLab is a trading research desk that runs in the browser. Pick a market and it answers **long**, **short** or **no trade**, and shows the past trades behind the answer. Most of the time the answer is no trade, because most ideas do not survive the test.
+TradeLab is an open trading terminal made of boxes, with an agent that works it for you. Its first box answers one question: **I have ten minutes today, what do I trade?**
 
-It cannot place orders. It is research, not financial advice.
+It cannot place orders. It is research, not financial advice, and any trade can lose.
 
-## Quick start
+## The ten-minute trade
+
+New York opens at 9:30. That is when the Nasdaq moves most: about three times its usual ten minutes. TradeLab waits for the first five-minute candle and then leads you.
+
+| Step | What it says |
+|---|---|
+| Before | A countdown, and a ring two minutes before |
+| First 5 minutes | Wait. The high and low are forming |
+| Ready | Long above the high, short below the low |
+| Go | Side, entry, stop, size for your account, and the minute to close |
+| Close | At the stop, or when the ten minutes are over |
+
+On the 39 days it could be tested, up to 28 December 2026, the Nasdaq 100 won 27 and earned 0.25 R a trade after costs. **That is promising, not proven.** With so few days the true share can be anywhere from 54% to 81%, and luck is not ruled out. A job adds the result of every new day to [`history/openings.json`](history/openings.json), wins and losses alike. [How it was tested](docs/TEN-MINUTES.md)
+
+## Start
 
 ```bash
 git clone https://github.com/maddixmhn/tradelab
@@ -23,24 +37,44 @@ cd tradelab
 node server.mjs
 ```
 
-Open http://localhost:4600/desk. There is nothing to install besides Node. With Docker: `docker build -t tradelab . && docker run -p 4600:4600 tradelab`.
+Open http://localhost:4600/desk. Node 22 is all you need. With Docker: `docker build -t tradelab . && docker run -p 4600:4600 tradelab`. Or use it [online](https://tradelab-eosin.vercel.app/desk) and choose *Install* in the browser to keep it as an app on a phone, Mac, Windows or Linux.
 
-## What you get
+## The agent
+
+Write in English or Persian. It opens boxes, works things out and sets robots.
+
+- *What should I trade in ten minutes today?*
+- *Forecast gold weekly*
+- *Tell me when bitcoin is below 45000*
+- *حباب سکه چقدره؟*
+
+It understands these orders without any key. For free talk, connect a model: 9router, Ollama, LM Studio, OpenRouter, Groq, OpenAI, xAI or any service in the OpenAI format. The key stays in your browser.
+
+## 28 boxes
+
+Drag, size and save them on as many desks as you like.
+
+<p align="center"><img src="web/shots/world.webp" alt="World desk: markets, chart with forecast cone, live order book, forecast, news, fear and greed" width="49%"> <img src="web/shots/iran.webp" alt="Iran desk: dollar, gold and coins of Tehran, the bubble of the coin, forecast, Persian news" width="49%"></p>
 
 | | |
 |---|---|
-| **One screen** | 17 markets in a list, and any other share, currency or crypto pair by name. From one second to one year per bar |
-| **Proof** | 10 strategies, long and short, replayed on the whole past of the market with costs. [How it works](docs/METHOD.md) |
-| **A plan** | Entry, stop, target, position size, share of past trades won and its 95% range |
-| **A century** | US shares by day since July 1926, the S&P since 1871, gold since 1833 |
-| **Robots** | Six, one job each, and a watch that tells you when a proven signal appears |
-| **Your AI** | An assistant beside the chart, on the model you choose. The key stays in your browser |
+| **Trade** | Ten-minute trade, chart with 26 indicators and drawing, forecast, signal, best hours, position size, luck and ruin, journal |
+| **Markets** | World, Iran, bubble of Tehran gold and coins, heat map, what moves together |
+| **Crypto** | Live order book, trades, options with max pain, funding, fear and greed |
+| **World** | News, calendar, US interest rates, economies since 2000, large traders, 100 years |
+| **Tools** | Robots, library of 500 open projects, world clock, notes |
 
-<p align="center"><img src="web/shots/century.webp" alt="Return of US shares in each year since 1927, and every great fall" width="49%"> <img src="web/shots/robots.webp" alt="Six robots with their results on Apple" width="49%"></p>
+## Forecast
 
-## Models
+For any market and time frame TradeLab gives the range the price should end in, nine times in ten, and shows how often that was true before. On eight markets the range for the next bar held 90% of the time. The *direction* is another matter: it was right about half the time, and the box says so. [The mathematics](docs/FORECAST.md)
 
-In the desk, choose **Connect AI** and give the address of any service that speaks the OpenAI format: 9router, Ollama, LM Studio, OpenRouter, OpenAI or your own server. The service must allow calls from the page. For Ollama, start it with `OLLAMA_ORIGINS` set to the address of your desk.
+## Robots on your own server
+
+Robots on the page work while it is open. To run them day and night, save them from the Robots box and start:
+
+```bash
+TELEGRAM_TOKEN=... TELEGRAM_CHAT=... node robots.mjs robots.json   # or DISCORD_WEBHOOK=...
+```
 
 ## Use it from Claude, Codex, VS Code or OpenCode
 
@@ -48,33 +82,16 @@ In the desk, choose **Connect AI** and give the address of any service that spea
 claude mcp add tradelab -- node services/stdio.mjs
 ```
 
-Then ask: *Is there a proven signal on gold today?* The other apps and the web API are in [docs/API.md](docs/API.md).
-
-## Architecture
-
-<p align="center"><img src="assets/architecture.svg" alt="The desk and AI apps call the web API and MCP, which share one engine that reads prices and the century of history" width="100%"></p>
-
-One engine in plain JavaScript, behind a web API and an MCP server. Each part can run alone.
-
-## Robots and skills
-
-| Robot | Job |
-|---|---|
-| Scout | Reads prices |
-| Quant | Tests 10 strategies, long and short |
-| Doubter | Looks for reasons to stay out |
-| Risk | Measures the bad days |
-| Historian | Compares with a century |
-| Judge | Gives the answer |
-
-`skills/market-history` teaches an AI agent to answer long-term questions from the records instead of memory.
+18 tools, over MCP and a web API without keys: [docs/API.md](docs/API.md).
 
 ## Documentation
 
-- [How a signal is tested, and what that does not tell you](docs/METHOD.md)
+- [The ten-minute trade: rule, test and limits](docs/TEN-MINUTES.md)
+- [How the forecast works](docs/FORECAST.md)
+- [How a signal is tested](docs/METHOD.md)
 - [API and MCP](docs/API.md)
 - [500 open-source trading projects, sorted by kind](docs/PROJECTS.md), updated once a month
-- [What TradeLab uses, and the licences](NOTICE.md)
+- [Sources and licences](NOTICE.md)
 
 ## Licence
 

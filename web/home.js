@@ -1,5 +1,5 @@
 const reel = document.getElementById('reel');
-for (const names of [['desk', 'phone', 'century', 'phone-decision', 'robots'], ['desk-dark', 'phone-decision', 'connect', 'phone', 'desk']]) {
+for (const names of [['today', 'phone', 'world', 'economy'], ['iran', 'boxes', 'phone', 'today']]) {
   const line = document.createElement('div');
   for (const n of [...names, ...names]) { const f = document.createElement('figure'), i = new Image(); i.src = `/shots/${n}.webp`; i.alt = ''; f.append(i); line.append(f); }
   reel.append(line);

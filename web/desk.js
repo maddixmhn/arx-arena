@@ -1,149 +1,91 @@
-import { chat, robots, runRobots, tool } from './agents.js';
+import { boxes } from './boxes.js';
+import { builtin, model } from './brain.js';
+import { $, el, load, save, store, tell, tool } from './core.js';
+import { check, KINDS } from './robot-core.js';
 
-const $ = (id) => document.getElementById(id), store = (() => { try { localStorage.tlTest = 1; return localStorage; } catch { return {}; } })();
-const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter((k) => k != null)); return e; };
-const pct = (x, d = 0) => `${(x * 100).toFixed(d)}%`, price = (x) => (x == null ? '–' : x.toLocaleString('en-US', { maximumFractionDigits: x >= 100 ? 2 : x >= 1 ? 4 : 8, minimumFractionDigits: x >= 1 ? 2 : 0 }));
-const now = { symbol: 'BTCUSDT', frame: '1d', name: 'Bitcoin', run: 0 };
-let markets = [], frames = [], chart, series, lines = [], live, before = null, robotsTimer = null;
-
-// Chart
-const color = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-function paint() {
-  chart.applyOptions({ layout: { background: { color: color('--bg') }, textColor: color('--ink-2'), fontFamily: 'Manrope, sans-serif' }, grid: { vertLines: { visible: false }, horzLines: { color: color('--line') } }, rightPriceScale: { borderVisible: false }, timeScale: { borderVisible: false } });
-  series.applyOptions({ upColor: color('--up'), downColor: color('--down'), wickUpColor: color('--up'), wickDownColor: color('--down'), borderVisible: false });
-}
-const point = (b) => ({ time: Math.floor(b.time / 1000), open: b.open, high: b.high, low: b.low, close: b.close });
-function showLast(v) {
-  $('last').textContent = price(v);
-  const c = before ? v / before - 1 : null; $('change').textContent = c == null ? '' : `${c >= 0 ? '+' : ''}${pct(c, 2)} this bar`; $('change').className = `num ${c >= 0 ? 'up' : 'down'}`;
-}
-
-function follow(m, run) {
-  live?.close?.(); clearInterval(live?.timer); live = null;
-  if (m.source === 'binance' && now.frame !== '1y') {
-    const ws = new WebSocket(`wss://data-stream.binance.vision/ws/${m.symbol.toLowerCase()}@kline_${now.frame === '1mo' ? '1M' : now.frame}`); live = ws;
-    ws.onmessage = (e) => { if (run !== now.run) return ws.close(); const k = JSON.parse(e.data).k; if (k.x) before = +k.c; series.update(point({ time: k.t, open: +k.o, high: +k.h, low: +k.l, close: +k.c })); if (!k.x) showLast(+k.c); };
-  } else {
-    live = { timer: setInterval(async () => { if (document.hidden) return; try { const c = await tool('candles', { symbol: m.symbol, frame: now.frame, count: 2 }); if (run === now.run && c.moving) { series.update(point(c.moving)); showLast(c.moving.close); } } catch { /* the next try may work */ } }, 20000) };
-  }
-}
-
-// Decision and evidence
-function decision(d) {
-  const box = $('decision'), trade = d.action === 'long' || d.action === 'short';
-  lines.forEach((l) => series.removePriceLine(l)); lines = [];
-  box.replaceChildren(el('span', { className: 'dim', textContent: `${now.name}, ${now.frame}` }), el('h2', { className: d.action, textContent: d.action[0].toUpperCase() + d.action.slice(1) }), el('p', { textContent: `${d.why}.` }));
-  if (trade) {
-    const range = el('div', { className: 'span' }, el('i')); range.firstChild.style.cssText = `inset-inline-start:${pct(d.chanceRange[0])};width:${pct(d.chanceRange[1] - d.chanceRange[0])}`;
-    const row = (k, v) => [el('dt', { textContent: k }), el('dd', { className: 'num', textContent: v })], dl = el('dl', { className: 'plan' });
-    for (const [k, v] of [['Entry', price(d.entry)], ['Stop', price(d.stop)], ['Target', price(d.target)], ['Size for a 10,000 account', price(d.size)], ['Lost if the stop is hit', price(d.atRisk)], ['Out after', `${d.maxBars} bars`]]) dl.append(el('div', {}, ...row(k, v)));
-    box.append(el('p', { className: 'dim', style: 'margin-top:14px', textContent: `Won ${pct(d.chance)} of ${d.pastTrades} past trades. True share is probably ${pct(d.chanceRange[0])} to ${pct(d.chanceRange[1])}.` }), range, dl);
-    for (const [v, t, c] of [[d.entry, 'Entry', '--blue'], [d.stop, 'Stop', '--down'], [d.target, 'Target', '--up']]) lines.push(series.createPriceLine({ price: v, title: t, color: color(c), lineWidth: 1, lineStyle: 2 }));
-  }
-  box.append(el('small', { textContent: 'Research, not financial advice. Any trade can lose.' }));
-  const t = el('table'); t.append(el('thead', {}, el('tr', {}, ...['Strategy', 'Side', 'Trades', 'Won', 'Average', 'Result'].map((h, i) => el('th', { textContent: h, className: i > 1 && i < 5 ? 'r' : '' })))));
-  const body = el('tbody'); t.append(body);
-  for (const i of [...d.ideas].sort((a, b) => b.proven - a.proven || (b.age != null) - (a.age != null) || b.all.averageR - a.all.averageR)) {
-    const cell = (v, c = '') => el('td', { textContent: v, className: c });
-    body.append(el('tr', {}, el('td', {}, i.name, el('span', { className: 'side dim', textContent: `, ${i.direction}` }), ' ', i.age != null ? el('span', { className: `tag ${i.direction}`, textContent: 'now' }) : null), cell(i.direction), cell(i.all.trades, 'r num'), cell(i.all.trades ? pct(i.all.winRate) : '–', 'r num'), cell(`${i.all.averageR >= 0 ? '+' : ''}${i.all.averageR.toFixed(2)} R`, `r num ${i.all.averageR >= 0 ? 'up' : 'down'}`), cell(i.proven ? 'Proven' : `Not proven: ${i.reasons[0]}`)));
-  }
-  $('p-evidence').replaceChildren(el('p', { className: 'dim', textContent: `Every signal since ${new Date(d.from).getUTCFullYear()}, after costs. 1 R is the amount at risk. Proven means at least 30 trades, a gain overall and in the newest 30%, better than entering at any time, and too good to be luck.` }), t);
-}
-
-async function open(symbol, frame = now.frame) {
-  const run = ++now.run; Object.assign(now, { symbol, frame });
-  document.querySelectorAll('#frames button').forEach((b) => b.setAttribute('aria-pressed', b.textContent === frame)); document.querySelectorAll('#list button').forEach((b) => b.setAttribute('aria-current', b.dataset.symbol === symbol));
-  $('decision').replaceChildren(el('p', { className: 'dim', textContent: 'Testing 20 ideas on the past of this market…' })); $('p-evidence').replaceChildren(); $('sub').textContent = 'Loading prices…';
-  history.replaceState(null, '', `#${encodeURIComponent(symbol)}/${frame}`);
-  const failed = (e) => { if (run !== now.run) return; $('sub').textContent = e.message; $('decision').replaceChildren(el('p', { textContent: e.message }), el('button', { className: 'link', textContent: 'Try again', onclick: () => open(symbol, frame) })); };
-  try {
-    const c = await tool('candles', { symbol, frame, count: 1500 }); if (run !== now.run) return;
-    now.name = c.market.name; $('name').textContent = now.name; $('sub').textContent = `${c.market.symbol} · ${c.market.group}`; document.title = `${now.name} · TradeLab`;
-    before = c.bars.at(-1)?.close; const all = [...c.bars, ...(c.moving ? [c.moving] : [])], last = all.at(-1).close, digits = last >= 100 ? 2 : last >= 1 ? 4 : 6;
-    series.applyOptions({ priceFormat: { type: 'price', precision: digits, minMove: 10 ** -digits } }); series.setData(all.map(point)); chart.timeScale().setVisibleLogicalRange({ from: all.length - 140, to: all.length + 6 }); chart.applyOptions({ timeScale: { timeVisible: /[smh]$/.test(frame), secondsVisible: frame === '1s' } });
-    showLast(last); follow(c.market, run);
-    const d = await tool('signal', { symbol, frame }); if (run === now.run) decision(d);
-  } catch (e) { failed(e); }
-}
-
-// Markets
-function list(actions = {}) {
-  const box = $('list'); box.replaceChildren();
-  for (const g of [...new Set(markets.map((m) => m.group))]) {
-    box.append(el('h3', { textContent: g }));
-    for (const m of markets.filter((x) => x.group === g)) {
-      const a = actions[m.symbol], b = el('button', { onclick: () => { document.body.dataset.view = 'chart'; open(m.symbol); } }, m.name, a ? el('span', { className: `tag ${a}`, textContent: a }) : null);
-      b.dataset.symbol = m.symbol; b.setAttribute('aria-current', m.symbol === now.symbol); box.append(b);
-    }
-  }
-}
-let known = null;
-async function scan() {
-  const b = $('scan'), frame = now.frame === '1s' || now.frame === '1y' ? '1d' : now.frame; b.disabled = true; b.textContent = 'Scanning…';
-  try {
-    const s = await tool('scan', { frame }), a = Object.fromEntries(s.rows.map((r) => [r.market.symbol, r.action])); list(a);
-    const fresh = s.rows.filter((r) => /long|short/.test(r.action) && known && known[r.market.symbol] !== r.action);
-    if (fresh.length && globalThis.Notification?.permission === 'granted') new Notification('TradeLab', { body: fresh.map((r) => `${r.market.name}: ${r.action}`).join('\n') });
-    known = a; return s;
-  } finally { b.disabled = false; b.textContent = 'Scan all'; }
-}
-
-// A century
-async function century() {
-  const box = $('p-history'); if (box.childElementCount) return;
-  try {
-    const u = (await tool('history', { part: 'us_market_daily' })).us_market_daily, y = Object.entries(u.years), f = (b, s) => el('div', {}, el('b', { className: 'num', textContent: b }), el('span', { textContent: s }));
-    const bars = el('div', { className: 'years', role: 'img', ariaLabel: `Return of US shares in each year from ${y[0][0]} to ${y.at(-1)[0]}` });
-    for (const [k, v] of y) { const i = el('i', { className: v < 0 ? 'neg' : '', title: `${k}: ${pct(v)}` }); i.style.setProperty('--v', Math.min(50, Math.abs(v) * 85)); bars.append(i); }
-    const falls = el('table', {}, el('thead', {}, el('tr', {}, ...['Peak', 'Low', 'Fall', 'Back at the peak'].map((h) => el('th', { textContent: h }))))), tb = el('tbody'); falls.append(tb);
-    for (const x of u.falls) tb.append(el('tr', {}, el('td', { textContent: x.peak }), el('td', { textContent: x.low }), el('td', { className: 'num down', textContent: pct(x.fall) }), el('td', { textContent: x.back || 'not yet' })));
-    box.append(el('div', { className: 'facts' }, f(u.days.toLocaleString('en-US'), `trading days since ${u.from.slice(0, 4)}`), f(pct(u.yearly_average, 1), 'average gain a year, dividends included'), f(pct(u.up_years), 'of years were up'), f(pct(u.holding_days[5040].worst), 'worst result of holding 20 years'), f(pct(u.worst_days[0].change, 1), `worst day, ${u.worst_days[0].date}`)), bars, el('p', { className: 'dim', textContent: `Each bar is one year, ${y[0][0]} to ${y.at(-1)[0]}. US shares, before costs and tax.` }), el('h3', { style: 'margin:22px 0 8px;font-size:16px', textContent: 'Every fall of 20% or more' }), falls);
-  } catch (e) { box.replaceChildren(el('p', { textContent: e.message })); }
-}
+const DESKS = [
+  { name: 'Ten minutes', symbol: '^IXIC', frame: '1d', boxes: [['trade', 0, 0, 13, 14], ['chart', 13, 0, 11, 9, { symbol: 'QQQ', frame: '5m', on: ['EMA'] }], ['calendar', 13, 9, 11, 5], ['hours', 0, 14, 8, 6], ['size', 8, 14, 8, 6], ['journal', 16, 14, 8, 6]] },
+  { name: 'World', symbol: 'BTCUSDT', frame: '1h', boxes: [['watch', 0, 0, 6, 14], ['chart', 6, 0, 12, 10, { cone: true, on: ['BOLL', 'VOL'] }], ['book', 18, 0, 6, 10], ['forecast', 6, 10, 9, 8], ['news', 15, 10, 9, 8], ['mood', 0, 14, 6, 8]] },
+  { name: 'Iran', symbol: 'IR:USD', frame: '1d', boxes: [['iran', 0, 0, 7, 9], ['chart', 7, 0, 17, 9, { on: ['MA'] }], ['toman', 0, 9, 7, 9], ['forecast', 7, 9, 8, 9], ['news', 15, 9, 9, 9, { topic: 'iran' }]] },
+  { name: 'Economy', symbol: 'GC=F', frame: '1d', boxes: [['rates', 0, 0, 8, 9], ['economy', 8, 0, 8, 12], ['positions', 16, 0, 8, 9], ['century', 0, 9, 8, 10], ['link', 8, 12, 16, 9]] },
+];
+let { markets, frames } = { markets: [], frames: [] }, desks = load('tlDesks', null), at = load('tlAt', 0), grid, alive = new Map(), nextId = 1;
+if (!Array.isArray(desks) || !desks.length) desks = structuredClone(DESKS).map((d) => ({ ...d, boxes: d.boxes.map(([type, x, y, w, h, state = {}]) => ({ type, x, y, w, h, state })) }));
+at = Math.min(at, desks.length - 1); const cur = () => desks[at], keep = () => { save('tlDesks', desks); save('tlAt', at); };
 
 // Robots
-function robotPanel() {
-  const flow = el('ol', { className: 'flow' }); for (const r of robots) { const li = el('li', { id: `r-${r.id}` }, el('b', { textContent: r.name }), el('p', { textContent: r.job })); flow.append(li); }
-  const go = el('button', { className: 'pill main', textContent: 'Run on this market' }), watch = el('button', { className: 'pill', textContent: 'Watch all markets' });
-  go.onclick = async () => { go.disabled = true; robots.forEach((r) => { $(`r-${r.id}`).className = ''; }); try { await runRobots({ symbol: now.symbol, frame: now.frame }, (id, state, text) => { const li = $(`r-${id}`); li.className = state; if (text) li.lastChild.textContent = text; }); } catch { /* the robot that failed shows why */ } go.disabled = false; };
-  watch.setAttribute('aria-pressed', false);
-  watch.onclick = async () => {
-    if (robotsTimer) { clearInterval(robotsTimer); robotsTimer = null; watch.textContent = 'Watch all markets'; watch.setAttribute('aria-pressed', false); return; }
-    await globalThis.Notification?.requestPermission?.(); watch.textContent = 'Watching. Stop'; watch.setAttribute('aria-pressed', true); robotsTimer = setInterval(() => scan().catch(() => {}), 300000); scan().catch(() => {});
+const robots = (() => {
+  let list = load('tlRobots', []); const memory = new Map(), next = new Map(), seen = new Set(), changed = () => { save('tlRobots', list.map(({ said, ...r }) => r)); seen.forEach((f) => f()); };
+  setInterval(() => { for (const r of list) { if (!r.on || (next.get(r.id) || 0) > Date.now()) continue; next.set(r.id, Date.now() + KINDS[r.kind].every * 1000); if (!memory.has(r.id)) memory.set(r.id, {}); check(r, tool, memory.get(r.id)).then((a) => { if (a.said !== r.said) { r.said = a.said; seen.forEach((f) => f()); } if (a.ring) { tell(r.name, a.ring); say(`${r.name}: ${a.ring}`); } }).catch(() => { r.said = 'The source did not answer. Trying again.'; }); } }, 2000);
+  return {
+    list: () => list, about: (r) => KINDS[r.kind].about(r), watch: (f) => { seen.add(f); return () => seen.delete(f); },
+    add(r) { if (!Object.hasOwn(KINDS, r.kind)) throw new Error('No such robot'); if (r.kind === 'price' && !(r.symbol && r.level > 0)) throw new Error('A price robot needs a market and a level'); if (r.kind === 'news' && !r.word) throw new Error('A news robot needs a word'); const name2 = markets.find((m) => m.symbol === r.symbol)?.name, name = { opening: 'Ten-minute trade', signal: 'Proven signals', news: `News: ${r.word}`, price: `${name2 || r.symbol} ${r.above ? 'above' : 'below'} ${r.level}` }[r.kind], full = { ...r, id: crypto.randomUUID?.() || String(Math.random()), name, name2, on: true }; list = [...list.filter((x) => x.name !== name), full]; changed(); globalThis.Notification?.permission === 'default' && Notification.requestPermission(); return full; },
+    set(id, p) { list = list.map((r) => (r.id === id ? { ...r, ...p } : r)); changed(); }, remove(id) { list = list.filter((r) => r.id !== id); changed(); },
+    download() { const a = el('a', { href: URL.createObjectURL(new Blob([JSON.stringify(list.map(({ id, said, name2, ...r }) => r), null, 2)], { type: 'application/json' })), download: 'robots.json' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); },
   };
-  $('p-robots').append(el('div', { className: 'row' }, go, watch), el('p', { className: 'dim', style: 'margin-top:10px', textContent: 'Six robots, one job each, in a line. The watch scans every market each 5 minutes while this page is open and tells you when a proven signal appears.' }), flow);
-}
+})();
 
-// Assistant
-const talk = [], say = (text, className = '') => { const p = el('p', { textContent: text, className }); $('messages').append(p); $('messages').scrollTop = 1e9; return p; };
-const model = () => { try { return JSON.parse(store.tlModel || 'null'); } catch { return null; } };
-async function ask(text) {
-  const m = model(); if (!m?.url || !m?.model) { say('Choose a model first. It can run on your own computer.'); $('setup').showModal(); return; }
-  document.querySelectorAll('#messages .chip').forEach((c) => c.remove()); say(text, 'me'); talk.push({ role: 'user', content: text }); $('ask').querySelector('button').disabled = true; const wait = say('Thinking…', 'step');
-  try { const a = await chat(m, talk, now, (t) => { wait.textContent = `Reading ${t}…`; }, AbortSignal.timeout(180000)); talk.push({ role: 'assistant', content: a }); wait.remove(); say(a || 'The model sent an empty answer.'); } catch (e) { talk.pop(); wait.remove(); say(e instanceof TypeError ? 'Cannot reach the model. Check the address, and that the service allows this page.' : e.message, 'step'); }
-  $('ask').querySelector('button').disabled = false;
-}
+// The desk, as boxes and the agent see it
+const desk = {
+  robots, get markets() { return markets; }, get symbol() { return cur().symbol; }, get frameNow() { return cur().frame; },
+  pick(symbol, frame) { const s = String(symbol).toUpperCase(); if (s === cur().symbol && (!frame || frame === cur().frame)) return; cur().symbol = s; if (frames.includes(frame)) cur().frame = frame; if (s.startsWith('IR:')) cur().frame = '1d'; keep(); for (const b of alive.values()) if (b.box.pinned == null || !b.box.pinned) { if (boxes[b.box.type].linked) delete b.box.state.symbol; if (frame || s.startsWith('IR:')) delete b.box.state.frame; b.api.market?.(); } },
+  frame(f) { desk.pick(cur().symbol, f); },
+  open(type, state = {}) { $('empty').hidden = true; const old = [...alive.values()].find((b) => b.box.type === type && (!state.symbol || b.box.state.symbol === state.symbol)); document.body.dataset.view === 'agent' && innerWidth <= 820 && type === 'trade' && (document.body.dataset.view = 'desk'); if (old) { old.item.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); old.item.classList.remove('new'); void old.item.offsetWidth; old.item.classList.add('new'); return old; } const b = { type, w: boxes[type].w, h: boxes[type].h, state: { ...state } }; cur().boxes.push(b); const made = mount(b, true); keep(); setTimeout(() => made.item.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 80); return made; },
+  clear() { [...alive.values()].forEach((b) => b.close()); },
+};
 
-const PRESETS = [['9router', 'http://localhost:20128/v1'], ['Ollama', 'http://localhost:11434/v1'], ['LM Studio', 'http://localhost:1234/v1'], ['OpenRouter', 'https://openrouter.ai/api/v1'], ['OpenAI', 'https://api.openai.com/v1']];
-function setup() {
-  $('preset').append(...PRESETS.map(([n, u]) => el('option', { textContent: n, value: u }))); $('preset').onchange = (e) => { if (e.target.value) $('m-url').value = e.target.value; };
-  $('mcp').textContent = `${location.origin}/api/mcp`; $('copy').onclick = async () => { try { await navigator.clipboard.writeText($('mcp').textContent); $('copy').textContent = 'Copied'; } catch { getSelection().selectAllChildren($('mcp')); } };
-  $('connect').onclick = () => { const m = model() || {}; $('m-url').value = m.url || ''; $('m-name').value = m.model || ''; $('m-key').value = m.key || ''; $('preset').value = PRESETS.some(([, u]) => u === m.url) ? m.url : ''; $('setup').showModal(); };
-  $('setup').onclose = (e) => { if (e.target.returnValue === 'save') store.tlModel = JSON.stringify({ url: $('m-url').value.trim(), model: $('m-name').value.trim(), key: $('m-key').value.trim() }); };
-  $('ask').onsubmit = (e) => { e.preventDefault(); const t = $('question').value.trim(); if (t && !$('ask').querySelector('button').disabled) { $('question').value = ''; ask(t); } };
-  $('question').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('ask').requestSubmit(); } };
-  for (const t of ['Should I be long or short here, and why?', 'What usually happens after a 20% fall?', 'Which markets have a proven signal today?']) $('messages').append(el('button', { className: 'chip', textContent: t, onclick: () => ask(t) }));
+function mount(box, fresh) {
+  const def = boxes[box.type]; if (!def) return null; box.state ??= {};
+  const what = el('span', { className: 'what' }), body = el('div', { className: 'body' }), pin = def.linked && el('button', { textContent: '⚲', ariaLabel: 'Keep this market in the box', title: 'Keep this market in the box', ariaPressed: !!box.pinned }), close = el('button', { textContent: '×', ariaLabel: `Close ${def.name}` });
+  const content = el('div', { className: 'grid-stack-item-content' }, el('div', { className: 'bar' }, el('h2', { textContent: def.name }), what, pin, close), body), item = el('div', { className: `grid-stack-item${fresh ? ' new' : ''}` }, content);
+  const one = grid.getColumn() === 1; if (one) item.setAttribute('gs-auto-position', 'true');
+  for (const k of one ? ['h'] : ['x', 'y', 'w', 'h']) if (box[k] != null) item.setAttribute(`gs-${k}`, box[k]); item.setAttribute('gs-min-w', 4); item.setAttribute('gs-min-h', 4); const id = nextId++; item.box = box;
+  $('grid').append(item); grid.makeWidget(item);
+  const ctx = { desk, robots, markets, frames, state: box.state, symbol: () => box.state.symbol || cur().symbol, frame: () => box.state.frame || cur().frame, title: (t) => { what.textContent = t; }, changed: keep, open: desk.open, pick: (s) => desk.pick(s) };
+  const b = { box, item, api: def.make(body, ctx) || {}, close() { b.api.stop?.(); alive.delete(id); grid.removeWidget(item); cur().boxes = cur().boxes.filter((x) => x !== box); keep(); $('empty').hidden = alive.size > 0; } }; alive.set(id, b);
+  close.onclick = b.close; if (pin) pin.onclick = () => { box.pinned = !box.pinned; if (box.pinned) { box.state.symbol = ctx.symbol(); box.state.frame = ctx.frame(); } else { delete box.state.symbol; delete box.state.frame; b.api.market?.(); } pin.setAttribute('aria-pressed', box.pinned); keep(); };
+  return b;
 }
-
+function show(i) {
+  at = i; alive.forEach((b) => b.api.stop?.()); alive.clear(); grid?.destroy(false); $('grid').replaceChildren(); $('grid').className = 'grid-stack';
+  grid = GridStack.init({ column: 24, cellHeight: 44, margin: 5, float: false, handle: '.bar', animate: true, resizable: { handles: 'se,s,e,w,sw' }, columnOpts: { columnMax: 24, breakpoints: [{ w: 819, c: 1 }] } }, $('grid'));
+  grid.batchUpdate(); [...cur().boxes].sort((a, b) => (a.y ?? 1e6) - (b.y ?? 1e6) || (a.x ?? 0) - (b.x ?? 0)).forEach((b) => mount(b)); grid.batchUpdate(false); $('empty').hidden = cur().boxes.length > 0;
+  grid.on('change', (_, items) => { if (grid.getColumn() !== 24) return; items.forEach((n) => { const b = n.el.box; if (b) Object.assign(b, { x: n.x, y: n.y, w: n.w, h: n.h }); }); keep(); }); keep(); tabs();
+}
 function tabs() {
-  const all = [...document.querySelectorAll('[role=tab]')], pick = (t) => { all.forEach((x) => { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; $(x.getAttribute('aria-controls')).hidden = !on; }); if (t.id === 't-history') century(); };
-  all.forEach((t, i) => { t.onclick = () => pick(t); t.onkeydown = (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const n = all[(i + d + all.length) % all.length]; pick(n); n.focus(); } }; });
+  $('tabs').replaceChildren(...desks.map((d, i) => el('button', { role: 'tab', ariaSelected: i === at, textContent: d.name, title: i === at ? 'Click again to rename' : '', onclick: () => { if (i !== at) return show(i); const n = prompt('Name of this desk. Leave empty to delete it.', d.name); if (n == null) return; if (n.trim()) d.name = n.trim().slice(0, 24); else if (desks.length > 1) { desks.splice(i, 1); return show(0); } keep(); tabs(); } })));
 }
 
-chart = LightweightCharts.createChart($('chart'), { autoSize: true }); series = chart.addSeries(LightweightCharts.CandlestickSeries); paint(); tabs(); robotPanel(); setup();
-$('theme').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; store.tlTheme = t; paint(); };
-$('scan').onclick = () => scan().catch((e) => { $('sub').textContent = e.message; }); $('find').onsubmit = (e) => { e.preventDefault(); const s = $('symbol').value.trim().toUpperCase(); if (s) { open(s); $('symbol').value = ''; $('symbol').blur(); } };
-document.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => { document.body.dataset.view = b.dataset.go; }; });
-({ markets, frames } = await tool('markets')); $('symbols').append(...markets.map((m) => el('option', { value: m.symbol, textContent: m.name })));
-$('frames').append(...frames.map((f) => el('button', { textContent: f, onclick: () => open(now.symbol, f) }))); list();
-const [s, f] = decodeURIComponent(location.hash.slice(1)).split('/'); await open(s || 'BTCUSDT', frames.includes(f) ? f : '1d');
+// Boxes to choose from, and the finder
+function gallery() { $('cards').replaceChildren(...[...new Set(Object.values(boxes).map((b) => b.kind))].flatMap((k) => [el('h3', { textContent: k }), el('div', { className: 'cards' }, Object.entries(boxes).filter(([, b]) => b.kind === k).map(([id, b]) => el('button', { onclick: () => { $('gallery').close(); document.body.dataset.view = 'desk'; desk.open(id); } }, el('b', { textContent: b.name }), el('span', { textContent: b.about }))))])); $('gallery').showModal(); }
+const finder = (() => {
+  let rows = [], on = 0, timer, turn = 0; const draw = () => { $('fr').replaceChildren(...rows.map((r, i) => el('li', { role: 'option', id: `f${i}`, ariaSelected: i === on, onclick: () => go(i) }, r.name, el('small', { textContent: r.about })))); $('fq').setAttribute('aria-activedescendant', `f${on}`); $(`f${on}`)?.scrollIntoView({ block: 'nearest' }); }, go = (i) => { const r = rows[i]; if (!r) return; $('finder').close(); document.body.dataset.view = 'desk'; r.box ? desk.open(r.box) : (desk.pick(r.symbol), desk.open('chart')); };
+  const find = () => { const q = $('fq').value.trim().toLowerCase(), hit = (s) => s.toLowerCase().includes(q); rows = [...Object.entries(boxes).filter(([, b]) => hit(`${b.name} ${b.about}`)).map(([box, b]) => ({ box, name: b.name, about: 'box' })), ...markets.filter((m) => hit(`${m.name} ${m.symbol}`)).map((m) => ({ symbol: m.symbol, name: m.name, about: m.group }))].slice(0, 40); on = 0; draw(); clearTimeout(timer); const me = ++turn; if (q.length > 1) timer = setTimeout(async () => { try { const { found } = await tool('find', { text: q }); if (me !== turn) return; rows = [...rows, ...found.filter((f) => !rows.some((r) => r.symbol === f.symbol)).map((f) => ({ symbol: f.symbol, name: f.name, about: `${f.symbol}, ${f.place || f.kind}` }))]; draw(); } catch { /* the listed markets are enough */ } }, 300); };
+  $('fq').oninput = find; $('fq').onkeydown = (e) => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d && rows.length) { e.preventDefault(); on = (on + d + rows.length) % rows.length; draw(); } else if (e.key === 'Enter') { e.preventDefault(); go(on); } };
+  return () => { $('fq').value = ''; $('finder').showModal(); find(); };
+})();
+
+// Talk
+const talk = [], line = (e) => { $('messages').append(e); $('messages').scrollTop = 1e9; return e; }; function say(text, className = '') { return line(el('p', { textContent: text, className })); }
+const brain = () => load('tlModel', null), label = () => { $('model').textContent = brain()?.model ? brain().model.split('/').pop().slice(0, 22) : 'Built-in brain'; };
+async function order(text) {
+  $('messages').querySelector('.hello')?.remove(); $('messages').querySelector('.ideas')?.remove(); say(text, 'me'); const b = $('ask').querySelector('button'), wait = say('Thinking…', 'step'), step = (t) => { wait.textContent = t; }, m = brain(); b.disabled = true; talk.push({ role: 'user', content: text });
+  try { const a = m?.model ? await model(m, talk.slice(-20), desk, step) : await builtin(text, desk, step); talk.push({ role: 'assistant', content: a }); wait.remove(); say(a); } catch (e) { talk.pop(); wait.remove(); say(e instanceof TypeError ? 'Cannot reach it. Check the address of the model, and that it allows this page.' : e.message, 'step'); }
+  b.disabled = false;
+}
+const PRESETS = [['9router', 'http://localhost:20128/v1'], ['Ollama', 'http://localhost:11434/v1'], ['LM Studio', 'http://localhost:1234/v1'], ['OpenRouter', 'https://openrouter.ai/api/v1'], ['Groq', 'https://api.groq.com/openai/v1'], ['OpenAI', 'https://api.openai.com/v1'], ['xAI, Grok', 'https://api.x.ai/v1']];
+$('preset').append(...PRESETS.map(([n, u]) => el('option', { textContent: n, value: u }))); $('preset').onchange = (e) => { if (e.target.value) $('m-url').value = e.target.value; }; $('mcp').textContent = `${location.origin}/api/mcp`;
+$('model').onclick = () => { const m = brain() || {}; $('m-url').value = m.url || ''; $('m-name').value = m.model || ''; $('m-key').value = m.key || ''; $('preset').value = PRESETS.some(([, u]) => u === m.url) ? m.url : ''; $('setup').returnValue = ''; $('setup').showModal(); };
+$('setup').onclose = (e) => { if (e.target.returnValue === 'builtin') save('tlModel', null); if (e.target.returnValue === 'save' && $('m-url').value && $('m-name').value) save('tlModel', { url: $('m-url').value.trim(), model: $('m-name').value.trim(), key: $('m-key').value.trim() }); label(); };
+$('ask').onsubmit = (e) => { e.preventDefault(); const t = $('question').value.trim(); if (t && !$('ask').querySelector('button').disabled) { $('question').value = ''; order(t); } }; $('question').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('ask').requestSubmit(); } };
+line(el('div', { className: 'hello' }, el('h1', { textContent: 'What do we trade?' }), el('p', { textContent: 'Say it in English or Persian. I open the boxes, work it out and watch it for you.' }))); line(el('div', { className: 'ideas' }, ['What should I trade in ten minutes today?', 'طلا رو پیش‌بینی کن', 'Tell me when bitcoin is below 45000', 'Show the order book of ether'].map((t) => el('button', { textContent: t, dir: 'auto', onclick: () => order(t) }))));
+
+// A phone shows one column in reading order; coming back to a wide window restores the saved places
+let narrow = innerWidth <= 820, turnTimer; addEventListener('resize', () => { const n = innerWidth <= 820; if (n === narrow) return; narrow = n; clearTimeout(turnTimer); turnTimer = setTimeout(() => show(at), 250); });
+
+// Start
+if (innerWidth <= 820) document.body.dataset.view = 'desk';
+label(); $('add').onclick = $('add2').onclick = $('empty').querySelector('button').onclick = gallery; $('palette').onclick = finder; document.querySelector('[data-close]').onclick = () => $('gallery').close(); $('new').onclick = () => { desks.push({ name: `Desk ${desks.length + 1}`, symbol: cur().symbol, frame: cur().frame, boxes: [] }); show(desks.length - 1); };
+document.querySelectorAll('dialog').forEach((d) => { d.onclick = (e) => { if (e.target === d) d.close(); }; }); document.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => { document.body.dataset.view = b.dataset.go; dispatchEvent(new Event('resize')); }; });
+addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); finder(); } }); $('theme').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; store.tlTheme = t; alive.forEach((b) => b.api.theme?.()); };
+try { ({ markets, frames } = await tool('markets')); show(at); const [sym, fr] = decodeURIComponent(location.hash.slice(1)).split('/'); if (sym) { history.replaceState(null, '', location.pathname); desk.pick(sym, fr); desk.open('chart', {}); desk.open('signal'); } } catch { $('empty').hidden = false; $('empty').querySelector('h2').textContent = 'TradeLab does not answer'; $('empty').querySelector('p').textContent = 'Check your connection and load the page again.'; }

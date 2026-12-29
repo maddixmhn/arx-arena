@@ -2,7 +2,11 @@
 import fs from 'node:fs';
 import { candles, FRAMES, MARKETS, Refused } from '../engine/data.mjs';
 import { decide } from '../engine/decide.mjs';
+import { forecast, touch } from '../engine/forecast.mjs';
 import { strategies } from '../engine/strategies.mjs';
+import { windows } from '../engine/session.mjs';
+import * as sources from './sources.mjs';
+import { today } from './today.mjs';
 
 const century = JSON.parse(fs.readFileSync(new URL('../history/century.json', import.meta.url), 'utf8'));
 const frames = Object.keys(FRAMES);
@@ -27,6 +31,11 @@ async function signal({ symbol: s, frame: f = '1d', account, risk }, count = 400
 }
 
 export const tools = {
+  today: { about: 'THE TEN-MINUTE TRADE. What to do at this moment: when to come, which market, long or short, entry, stop and when to close, by the break of the first five minutes of New York. "grade" says how far the past supports it: proven, promising or weak. Use this when someone asks what to trade today, now or for a few minutes.', input: {}, run: () => today() },
+  hours: {
+    about: 'The times of day when a market moves most in the next minutes, in minutes after midnight UTC, against its usual move and against the cost of a trade.', input: { symbol, minutes: { type: 'number', description: 'Length of the trade, 5 to 120. Default 10.' } }, need: ['symbol'],
+    async run({ symbol: s, minutes }) { const n = number(minutes, 10, 5, 120, 'minutes'), c = await candles(s, '5m', { count: 9000 }); return { market: c.market, minutes: n, ...windows(c.bars, n, c.market.cost) }; },
+  },
   markets: { about: 'Markets, time frames and strategies TradeLab knows.', input: {}, run: () => ({ markets: MARKETS, frames, strategies: strategies.map(({ id, name, kind }) => ({ id, name, kind })) }) },
   candles: {
     about: 'Prices of one market, oldest first, with the bar that is still moving apart. From one second to one year per bar.', input: { symbol, frame, count: { type: 'number', description: 'Bars wanted, 1 to 5000. Default 500.' } }, need: ['symbol'],
@@ -37,6 +46,25 @@ export const tools = {
     input: { symbol, frame, account: { type: 'number', description: 'Account size, for the position size. Default 10000.' }, risk: { type: 'number', description: 'Percent of the account lost if the stop is hit, 0.01 to 10. Default 1.' } }, need: ['symbol'],
     run: async (q) => ({ ...(await signal(q)), note: NOTE }),
   },
+  forecast: {
+    about: 'Where the price may be after 1, 5 and 20 bars: a range that held the wanted share (90% by default) of past outcomes, with the share that really fell inside, and the chance of a rise with how often such calls were right. If "useful" is false the direction is no better than a guess: say so.',
+    input: { symbol, frame, share: { type: 'number', description: 'Percent of outcomes the range should hold, 50 to 98. Default 90.' }, level: { type: 'number', description: 'A price. Gives the chance to touch it.' } }, need: ['symbol'],
+    async run({ symbol: s, frame: f = '1d', share, level }) {
+      const q = number(share, 90, 50, 98, 'share') / 100, l = number(level, null, 1e-12, 1e15, 'level'), c = await candles(s, f, { count: 4000 }), r = forecast(c.bars.slice(-8000), { share: q });
+      if (r.ok && l) r.level = { price: l, chance: r.steps.map((x) => ({ bars: x.bars, touch: touch(r.price, l, x.range?.volatility ?? 0.01, x.bars) })) };
+      return { market: c.market, frame: f, ...r, note: NOTE };
+    },
+  },
+  news: { about: 'Headlines now, newest first.', input: { topic: { type: 'string', enum: ['markets', 'crypto', 'economy', 'iran'] } }, run: ({ topic }) => sources.news(topic) },
+  calendar: { about: 'Economic events of this week with impact, forecast and previous value.', input: {}, run: () => sources.calendar() },
+  options: { about: 'Crypto options: expected volatility by expiry and strike, put/call ratio, max pain. BTC or ETH.', input: { asset: { type: 'string', enum: ['BTC', 'ETH'] } }, run: ({ asset }) => sources.options(asset) },
+  funding: { about: 'Funding rates of crypto perpetual futures. Above zero, buyers pay sellers.', input: {}, run: () => sources.funding() },
+  book: { about: 'Order book of a crypto coin against USDT, 20 levels.', input: { asset: { type: 'string', description: 'Coin, such as BTC' } }, run: ({ asset }) => sources.book(asset) },
+  mood: { about: 'Crypto fear and greed index for 30 days, total value of crypto and the share of Bitcoin.', input: {}, run: () => sources.mood() },
+  rates: { about: 'US Treasury yield curve now and a month ago.', input: {}, run: () => sources.rates() },
+  economy: { about: 'Yearly inflation, growth, unemployment or public debt of countries since 2000, World Bank.', input: { what: { type: 'string', enum: ['inflation', 'growth', 'unemployment', 'debt'] }, countries: { type: 'string', description: 'Two-letter codes with ; between, such as IR;US;DE' } }, run: ({ what, countries }) => sources.economy(what, countries) },
+  positions: { about: 'Net futures positions of funds and hedgers by week for two years, CFTC.', input: { what: { type: 'string', enum: ['gold', 'silver', 'oil', 'euro', 'yen', 'sp500', 'bitcoin'] } }, run: ({ what }) => sources.positions(what) },
+  find: { about: 'Finds the symbol of a company, fund, currency or index by name.', input: { text: { type: 'string' } }, need: ['text'], run: ({ text }) => sources.find(text) },
   scan: {
     about: 'The signal of every listed market on one time frame, markets with a trade first.', input: { frame },
     async run({ frame: f = '1d' }) {
