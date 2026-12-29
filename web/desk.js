@@ -39,7 +39,7 @@ function mount(box, fresh) {
   const what = el('span', { className: 'what' }), body = el('div', { className: 'body' }), pin = def.linked && el('button', { textContent: '⚲', ariaLabel: 'Keep this market in the box', title: 'Keep this market in the box', ariaPressed: !!box.pinned }), close = el('button', { textContent: '×', ariaLabel: `Close ${def.name}` });
   const content = el('div', { className: 'grid-stack-item-content' }, el('div', { className: 'bar' }, el('h2', { textContent: def.name }), what, pin, close), body), item = el('div', { className: `grid-stack-item${fresh ? ' new' : ''}` }, content);
   const one = grid.getColumn() === 1; if (one) item.setAttribute('gs-auto-position', 'true');
-  for (const k of one ? ['h'] : ['x', 'y', 'w', 'h']) if (box[k] != null) item.setAttribute(`gs-${k}`, box[k]); item.setAttribute('gs-min-w', 4); item.setAttribute('gs-min-h', 4); const id = nextId++; item.box = box;
+  for (const k of one ? ['h'] : ['x', 'y', 'w', 'h']) if (box[k] != null) item.setAttribute(`gs-${k}`, one && box.type === 'trade' ? Math.max(17, box[k]) : box[k]); item.setAttribute('gs-min-w', 4); item.setAttribute('gs-min-h', 4); const id = nextId++; item.box = box;
   $('grid').append(item); grid.makeWidget(item);
   const ctx = { desk, robots, markets, frames, state: box.state, symbol: () => box.state.symbol || cur().symbol, frame: () => box.state.frame || cur().frame, title: (t) => { what.textContent = t; }, changed: keep, open: desk.open, pick: (s) => desk.pick(s) };
   const b = { box, item, api: def.make(body, ctx) || {}, close() { b.api.stop?.(); alive.delete(id); grid.removeWidget(item); cur().boxes = cur().boxes.filter((x) => x !== box); keep(); $('empty').hidden = alive.size > 0; } }; alive.set(id, b);
