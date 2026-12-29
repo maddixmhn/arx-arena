@@ -24,7 +24,11 @@ export async function handle(request) {
   if (!name) return send({ name: 'ARX Arena', tools: Object.fromEntries(Object.entries(tools).map(([k, t]) => [k, { about: t.about, input: t.input, need: t.need || [] }])) });
   if (name === 'live') {
     try {
-      const { bars } = await candles('BTCUSDT', '5m', { count: 300 });
+      const symbol = url.searchParams.get('symbol') ?? 'BTCUSDT';
+      const frame = url.searchParams.get('frame') ?? '5m';
+      if (!['BTCUSDT','ETHUSDT','SOLUSDT'].includes(symbol) || !['5m','15m','1h'].includes(frame))
+        return send({ error: 'Unsupported live feed' }, 400);
+      const { bars } = await candles(symbol, frame, { count: 300 });
       const reading = study(bars);
       if (reading) return send({ bars: bars.slice(-48), reading });
     } catch { /* Retry on the next poll. */ }

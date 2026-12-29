@@ -5,12 +5,16 @@
 <link rel="stylesheet" href="/base.css"><link rel="stylesheet" href="/live.css">
 <script src="/vendor/klinecharts.js"></script>
 <body>
-<header><a href="/"><img src="/mark.svg" width="38" alt=""> ARX Arena</a><a id="desk" href="/desk"></a><a id="lang"></a></header>
-<main>
+<header><a href="/"><img src="/mark.svg" width="38" alt=""> ARX Arena</a><button id="settings"></button><a id="desk" href="/desk"></a><a id="lang"></a></header>
+<dialog id="router"></dialog><main>
 <section><h1 dir="ltr">BTC / USDT</h1><span id="frame"></span><strong id="price" dir="ltr"></strong></section>
 <p id="status" role="status"></p>
 <div id="balance" hidden dir="ltr"><div id="green"></div><b id="buyers"></b><b id="sellers"></b></div>
+<div id="track" dir="ltr"><div id="walker"></div></div>
 <div id="stage" dir="ltr"><div id="chart" aria-hidden="true"></div><svg id="ink" aria-hidden="true"></svg><p id="empty"></p></div>
+<div id="crew"></div>
+<section id="speech"><b id="speaker"></b><p id="voice" aria-live="polite"></p><button id="askCrew"></button><button id="away"></button></section>
+<div id="actions"></div><p id="result" role="status"></p><section id="log"><button id="undo"></button><ol id="history"></ol></section>
 <div id="tools" hidden>
 <nav id="lines"></nav>
 <section><p id="reason" aria-live="polite"></p><button id="toggle" aria-controls="robot"></button></section>

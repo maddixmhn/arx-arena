@@ -6,9 +6,9 @@ main{padding:20px 0}
 h1,strong{font-size:clamp(20px,3vw,38px);font-weight:700}
 strong,#toggle{margin-inline-start:auto}
 p,#frame{color:#bbb;font-size:14px}
-#balance{position:relative;isolation:isolate;background:#812432;justify-content:space-between;padding:8px 14px;margin-top:16px;overflow:hidden}
-#green{position:absolute;inset:0 auto 0 0;background:#096346;border-right:2px solid white;z-index:-1;transition:width .8s}
-#stage{position:relative;height:clamp(250px,46vh,650px);margin:12px 0}
+#balance{position:relative;isolation:isolate;background:#3a0f19;justify-content:space-between;padding:8px 14px;margin-top:16px;overflow:hidden}
+#green{position:absolute;inset:0 auto 0 0;background:#0f5a43;border-right:2px solid white;z-index:-1;transition:width .8s}
+#stage{position:relative;height:clamp(250px,38vh,650px);margin:0 0 12px}
 #chart,#ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #empty{position:absolute;inset:45% 0 auto;text-align:center}
 button{padding:8px 10px;color:#ccc;font-weight:600}
@@ -21,5 +21,61 @@ aside{border-inline-start:2px solid white;margin-inline-start:auto;width:fit-con
 #questions{gap:4px;flex-wrap:wrap}
 #answer{max-width:560px}
 [hidden]{display:none!important}
-@media(max-width:650px){body{font-size:13px}section{gap:6px}#stage{height:36svh}button{padding:7px 5px}#reason{font-size:14px}nav{justify-content:space-between}aside{padding-inline:6px}#questions{gap:1px}#frame{font-size:12px}}
+@media(max-width:650px){body{font-size:13px}section{gap:6px}#stage{height:30svh}button{padding:7px 5px}#reason{font-size:14px}nav{justify-content:space-between}aside{padding-inline:6px}#questions{gap:1px}#frame{font-size:12px}}
 @media(prefers-reduced-motion:reduce){#green{transition:none}}
+@property --share{syntax:'<percentage>';inherits:false;initial-value:50%}
+#stage{background:linear-gradient(90deg,#0b2a21 var(--share),#2a0d14 var(--share));transition:--share 1.1s}
+#track{height:48px;position:relative;overflow:hidden;border-bottom:1px solid #666}
+#walker{position:absolute;bottom:0;height:44px;transition:left .65s ease-in-out}
+#walker.drawing{transition:none}
+#walker.drawing:after{content:'';position:absolute;bottom:0;left:34px;width:3px;height:24px;background:white;transform:rotate(12deg)}
+#crew{display:flex;justify-content:space-between;border-block:1px solid #555}
+#crew button{display:flex;flex:1;align-items:center;justify-content:center;gap:12px}
+#crew button:hover,#crew button[aria-pressed=true]{--eye:white}
+#speech,#actions,#log{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#speech{padding:10px 0 4px}
+#voice{flex:1;min-width:160px;color:white;overflow-wrap:anywhere}
+#actions button:not(:disabled),#askCrew{border:1px solid #666}
+button:disabled,button:disabled:hover{opacity:.55;color:inherit;background:none;cursor:default}
+#result,#history,dialog{overflow-wrap:anywhere}
+#history{flex:1;max-height:4em;overflow:auto;margin:4px;padding-inline-start:28px;font-size:13px;color:#ccc}
+#log{margin-block:4px}
+dialog{background:#121212;color:white;border:1px solid #666;width:min(560px,96%);padding:20px}
+dialog::backdrop{background:#000c}
+dialog section{justify-content:space-between}
+dialog form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+input,select{padding:7px;background:#191919;border:1px solid #777;max-width:100%}
+dialog input,dialog select{display:block;width:100%}
+dialog form button{background:white;color:black}
+.bot{display:block;overflow:visible}
+.head{transform-origin:22px 30px}
+#walker .bot,#crew [aria-pressed=true] .bot{animation:hop 2s ease-in-out infinite}
+.b1{animation-direction:reverse!important;animation-duration:3s!important}
+.b2 .head{transform:rotate(-9deg)}
+.b3{animation-duration:4s!important}
+.b4 .head{transform:translateY(-2px)}
+#walker .head{animation:nod 3s ease-in-out infinite}
+#walker.drawing .bot{animation:step .22s linear infinite alternate}
+.broken #walker .head{animation-duration:.7s}
+.asleep .bot,.asleep .head{animation:none!important}
+.asleep .head{transform:translateY(4px) rotate(9deg)}
+.asleep .head path:last-child{transform:scaleY(.08);transform-origin:center}
+@keyframes hop{50%{transform:translateY(-3px)}}
+@keyframes nod{20%,40%{transform:rotate(10deg)}30%{transform:rotate(-5deg)}}
+@keyframes step{from{transform:rotate(-6deg)}to{transform:rotate(6deg) translateY(-3px)}}
+@media(max-width:650px){
+  header{gap:8px}header img{width:26px}
+  #balance{gap:5px;font-size:11px;padding:8px 5px}
+  #crew button{flex-direction:column;gap:3px;font-size:12px;padding:6px 1px}
+  #speech p{flex-basis:70%}
+  #speech{gap:4px}
+  #actions button{padding:8px 6px}
+  #frame{max-width:85px}
+  dialog form{grid-template-columns:1fr}
+  dialog{padding:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  #stage,#walker{transition:none}
+  .bot,.head{animation:none!important}
+}
+*{scrollbar-width:none}::-webkit-scrollbar{display:none}
