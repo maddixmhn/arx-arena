@@ -5,6 +5,7 @@ import { game, QUESTIONS, score } from '../engine/arena.mjs';
 import { decide } from '../engine/decide.mjs';
 import { forecast, touch } from '../engine/forecast.mjs';
 import { strategies } from '../engine/strategies.mjs';
+import { filledAt, profile, RULES, structure, worth } from '../engine/structure.mjs';
 import { foretell, sayings, trial } from '../engine/seer.mjs';
 import { windows } from '../engine/session.mjs';
 import * as sources from './sources.mjs';
@@ -79,6 +80,16 @@ export const tools = {
       const q = number(share, 90, 50, 98, 'share') / 100, l = number(level, null, 1e-12, 1e15, 'level'), c = await candles(s, f, { count: 4000 }), r = forecast(c.bars.slice(-8000), { share: q });
       if (r.ok && l) r.level = { price: l, chance: r.steps.map((x) => ({ bars: x.bars, touch: touch(r.price, l, x.range?.volatility ?? 0.01, x.bars) })) };
       return { market: c.market, frame: f, ...r, note: NOTE };
+    },
+  },
+  structure: {
+    about: 'Market structure by exact rules, as ICT traders use it: breaks and turns of structure, sweeps of highs and lows, fair value gaps, order blocks, premium or discount, and volume by price. "worth" tells for each kind how often price went its way 10 bars later against any other bar: if "better" is false it is a map, not a signal: say so.',
+    input: { symbol, frame }, need: ['symbol'],
+    async run({ symbol: s, frame: f = '1d' }) {
+      const c = await candles(s, f, { count: 4000 }), bars = c.bars.slice(-8000), r = structure(bars), from = bars.at(-1500)?.time ?? 0, price = (c.moving || bars.at(-1)).close;
+      const span = r.high && r.low && r.high.price > r.low.price ? (price - r.low.price) / (r.high.price - r.low.price) : null;
+      const events = r.events.filter((e) => e.time >= from && e.kind !== 'swing').map(({ at, from: i, ...e }) => ({ ...e, start: bars[i].time, ...(e.low != null && { filled: filledAt(bars, { ...e, at }) }) }));
+      return { market: c.market, frame: f, price, trend: ['down', 'not clear', 'up'][r.trend + 1], place: span == null || span < 0 || span > 1 ? null : { share: span, name: span > 0.5 ? 'premium' : 'discount' }, high: r.high?.price ?? null, low: r.low?.price ?? null, events, worth: worth(bars, r.events), tested: bars.length, rules: RULES, volume: profile(bars.slice(-300)), note: NOTE };
     },
   },
   news: { about: 'Headlines now, newest first.', input: { topic: { type: 'string', enum: ['markets', 'crypto', 'economy', 'iran'] } }, run: ({ topic }) => sources.news(topic) },

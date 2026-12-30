@@ -50,7 +50,9 @@ Write in English or Persian. It opens boxes, works things out and sets robots.
 
 It understands these orders without any key. For free talk, connect a model: 9router, Ollama, LM Studio, OpenRouter, Groq, OpenAI, xAI or any service in the OpenAI format. The key stays in your browser.
 
-## 28 boxes
+The chart keeps your drawings, marks market structure by exact rules, shows volume by price and replays the past with practice trades: [how it works, and what it is worth](docs/STRUCTURE.md).
+
+## 29 boxes
 
 Drag, size and save them on as many desks as you like.
 
@@ -110,7 +112,7 @@ To keep them awake for free without a server, put them on Cloudflare: [`worker/i
 claude mcp add arx-arena -- node services/stdio.mjs
 ```
 
-21 tools, over MCP and a web API without keys: [docs/API.md](docs/API.md).
+22 tools, over MCP and a web API without keys: [docs/API.md](docs/API.md).
 
 ## Documentation
 
