@@ -7,7 +7,7 @@ const grid = (...children) => el('div', { className: 'field' }, ...children);
 const number = (value = '') => el('input', { type: 'number', step: 'any', value, dir: 'ltr' });
 const select = choices => el('select', {}, choices.map(([value, label]) => el('option', { value }, label)));
 const status = () => el('p', { role: 'status', className: 'dim' });
-const line = (...children) => el('div', { style: 'display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line)' }, ...children);
+const line = (...children) => el('div', { style: 'display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line)' }, children.map(c => typeof c === 'string' || typeof c === 'number' ? el('span', {}, String(c)) : c));
 const result = n => el('bdi', { className: n < 0 ? 'down' : 'up', dir: 'ltr' }, (n > 0 ? '+' : '') + money(n) + ' R');
 
 function bilingual(title, render) {
@@ -43,7 +43,7 @@ function editor(ctx, tr, sizing) {
     side: select([['long', tr('Long','خرید')], ['short', tr('Short','فروش')]]),
     entry: number(), stop: number(), target: number(), fee: number(0),
     why: el('input', { maxLength: 600 }), tag: el('input', { maxLength: 60 }),
-    ...(sizing ? { equity: number(), risk: number() } : { size: number(), exit: number() }),
+    ...(sizing ? { equity: number(1000), risk: number(1) } : { size: number(), exit: number() }),
   };
   if (sizing && ctx.state.size) {
     const saved = ctx.state.size;
@@ -161,7 +161,7 @@ export const journalBox = bilingual(['Journal','دفتر معاملات'], (root
     let sum = 0;
     const points = data.filter(t => t.r != null).sort((a,b) => (a.closed ?? a.t) - (b.closed ?? b.t)).map((t,i) => [i, sum += t.r]);
     put(summary, line(tr('Closed','بسته'), n, tr('Won','برد'), n ? Math.round(100*wins/n) + '%' : '—', tr('Total','مجموع'), result(total)),
-      line(tr('Largest fall','بیشترین افت'), result(-dd)),
+      line(tr('Largest fall','بیشترین افت'), result(-dd || 0)),
       n > 1 && plot([{ points }], { h: 85, zero: true, y: v => money(v) + ' R' }),
       n > 0 && Object.entries(groups).map(([key, map]) => el('details', {}, el('summary', {}, names[key]),
         ...Array.from(map, ([name, group]) => line(el('bdi', {}, name), '×' + group.n, result(group.total))))));
@@ -202,7 +202,7 @@ function query(root, tr, controls, label, run) {
     try { put(output, await run()); }
     catch (e) {
       const error = e.message;
-      put(output, error.includes('SEC refused') ? tr('SEC refused the request.','SEC درخواست را رد کرد.') :
+      put(output, error.includes('Enter its CIK') ? tr('This company is not in the short list here. Enter its CIK, the company number at sec.gov.','این شرکت در فهرست کوتاه اینجا نیست. شمارهٔ CIK آن را از sec.gov وارد کنید.') : error.includes('SEC refused') ? tr('SEC refused the request.','SEC درخواست را رد کرد.') :
         /ticker|Unknown US/.test(error) ? tr('Check the US ticker or CIK.','نماد آمریکایی یا شناسهٔ CIK را بررسی کنید.') :
         /screen rule/.test(error) ? tr('Check the limits.','محدوده‌ها را بررسی کنید.') : tr('No answer. Try again.','پاسخی نرسید. دوباره تلاش کنید.'));
     } finally { submit.disabled = false; }
