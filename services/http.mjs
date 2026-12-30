@@ -35,6 +35,7 @@ export async function handle(request) {
     return send({ error: 'No candle data' }, 503);
   }
   if (!Object.hasOwn(tools, name)) return send({ error: 'Not found' }, 404);
+  url.searchParams.delete('tool'); // Vercel adds the name of the route api/[tool] to every request
   const query = Object.fromEntries(url.searchParams), hold = query.frame === '1s' ? 1 : KEEP[name];
   try { return send(await call(name, query), 200, { 'cache-control': `public, max-age=0, s-maxage=${hold}, stale-while-revalidate=${hold * 2}` }); } catch (e) {
     if (e instanceof Refused) return send({ error: e.message }, 400);
