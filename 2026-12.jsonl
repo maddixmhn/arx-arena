@@ -38,3 +38,11 @@
 {"s":"XRPUSDT","f":"1h","q":"direction","d":"long","from":1798542000000,"p":0.4891,"black":0.5331,"usual":0.4926,"made":1798546492386,"y":0,"right":1,"base":1,"done":1798576908815}
 {"s":"XRPUSDT","f":"1h","q":"size","d":"short","from":1798542000000,"p":0.5057,"black":0.6372,"usual":0.4917,"limit":0.0023459,"made":1798546492386,"y":0,"right":0,"base":1,"done":1798576908815}
 {"s":"XRPUSDT","f":"1h","q":"size","d":"long","from":1798542000000,"p":0.4987,"black":0.3184,"usual":0.4893,"limit":0.0023459,"made":1798546492386,"y":0,"right":1,"base":1,"done":1798576908815}
+{"s":"IR:USD","f":"1d","q":"direction","d":"short","from":1798416000000,"p":0.5631,"black":0.6012,"usual":0.5855,"made":1798513644273,"y":1,"right":1,"base":1,"done":1798595398782}
+{"s":"IR:USD","f":"1d","q":"direction","d":"long","from":1798416000000,"p":0.5631,"black":0.6012,"usual":0.5855,"made":1798513644273,"y":1,"right":1,"base":1,"done":1798595398782}
+{"s":"IR:USD","f":"1d","q":"size","d":"short","from":1798416000000,"p":0.5252,"black":0.7177,"usual":0.5053,"limit":0.0068698,"made":1798513644273,"y":0,"right":0,"base":0,"done":1798595398782}
+{"s":"IR:USD","f":"1d","q":"size","d":"long","from":1798416000000,"p":0.5252,"black":0.7177,"usual":0.5053,"limit":0.0068698,"made":1798513644273,"y":0,"right":0,"base":0,"done":1798595398782}
+{"s":"IR:GOLD-18K","f":"1d","q":"direction","d":"short","from":1798416000000,"p":0.5426,"black":0.5244,"usual":0.5571,"made":1798513644364,"y":1,"right":1,"base":1,"done":1798595399274}
+{"s":"IR:GOLD-18K","f":"1d","q":"direction","d":"long","from":1798416000000,"p":0.5426,"black":0.5244,"usual":0.5571,"made":1798513644364,"y":1,"right":1,"base":1,"done":1798595399274}
+{"s":"IR:GOLD-18K","f":"1d","q":"size","d":"short","from":1798416000000,"p":0.4237,"black":0.3868,"usual":0.5017,"limit":0.0096633,"made":1798513644364,"y":1,"right":0,"base":1,"done":1798595399274}
+{"s":"IR:GOLD-18K","f":"1d","q":"size","d":"long","from":1798416000000,"p":0.4237,"black":0.3868,"usual":0.5017,"limit":0.0096633,"made":1798513644364,"y":1,"right":0,"base":1,"done":1798595399274}
