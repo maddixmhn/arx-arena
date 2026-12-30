@@ -6,7 +6,7 @@ import { answer } from './mcp.mjs';
 import { call, tools } from './tools.mjs';
 
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type, mcp-protocol-version, mcp-session-id' };
-const KEEP = { seer: 3600, sayings: 86400, arena: 5, today: 3, hours: 3600, markets: 3600, history: 86400, scan: 300, signal: 60, candles: 5, forecast: 60, news: 300, calendar: 1800, options: 60, funding: 60, book: 2, mood: 1800, rates: 3600, economy: 86400, positions: 21600, find: 86400 };
+const KEEP = { screen: 60, filings: 300, seer: 3600, sayings: 86400, arena: 5, today: 3, hours: 3600, markets: 3600, history: 86400, scan: 300, signal: 60, candles: 5, forecast: 60, news: 300, calendar: 1800, options: 60, funding: 60, book: 2, mood: 1800, rates: 3600, economy: 86400, positions: 21600, find: 86400 };
 const send = (body, status = 200, headers = {}) => Response.json(body, { status, headers: { ...CORS, 'cache-control': 'no-store', ...headers } });
 
 export async function handle(request) {

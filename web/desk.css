@@ -30,3 +30,12 @@ main, header, #tabs { min-width: 0; } main { grid-template-columns: minmax(0, 1f
 @container (max-width: 270px) { .ob { grid-template-columns: 1fr; gap: 4px; } .body table { font-size: 12.5px; } .body td, .body th { padding-inline-end: 4px; } .body .r { padding-inline: 4px 0; } }
 @container (max-width: 370px) { .body table { font-size: 12px; letter-spacing: -.02em; } .body td, .body th { padding-inline-end: 3px; } .body td.r, .body th.r { padding-inline: 4px 0; } .kv dd { font-size: 14px; } }
 .tools .narrow { display: none; } @container (max-width: 460px) { .tools .narrow { display: inline-block; } .tools .frame, .tools:not(.open, .replay) > :not(.narrow, .retry) { display: none; } }
+@container (max-width: 330px) { .body table { font-size: 12px; letter-spacing: -.02em; } .body td, .body th { padding-inline-end: 3px; } .body td.r, .body th.r { padding-inline: 4px 0; } .kv dd { font-size: 14px; } }
+
+.ledger { overflow-wrap: anywhere; padding-block: 6px; }
+.ledger summary { cursor: pointer; padding-block: 6px; font-weight: 600; }
+.ledger p, .ledger .kv { margin-block: 6px 10px; }
+.ledger :is(input, select, label, button) { min-width: 0; max-width: 100%; }
+.ledger article { padding-block: 8px; }
+.ledger article .field { align-items: end; margin-block-start: 6px; }
+.ledger a { text-decoration: underline; }

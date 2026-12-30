@@ -1,3 +1,4 @@
+import { screen, screenInput } from './screen.mjs';
 // What ARX Arena can answer. The web API and the MCP servers both serve this one list.
 import fs from 'node:fs';
 import { candles, FRAMES, MARKETS, Refused } from '../engine/data.mjs';
@@ -34,6 +35,8 @@ async function signal({ symbol: s, frame: f = '1d', account, risk }, count = 400
 }
 
 export const tools = {
+  screen: { about: 'Check every listed market against all selected rules on closed daily bars.', input: screenInput, run: input => screen(input) },
+  filings: { about: 'Latest SEC filings for a US ticker or CIK.', input: { symbol: { type: 'string' } }, need: ['symbol'], run: ({ symbol }) => sources.filings(symbol) },
   today: { about: 'THE TEN-MINUTE TRADE. What to do at this moment: when to come, which market, long or short, entry, stop and when to close, by the break of the first five minutes of New York. "grade" says how far the past supports it: proven, promising or weak. Use this when someone asks what to trade today, now or for a few minutes.', input: {}, run: () => today() },
   arena: {
     about: 'The game against the market. A team of learners says before each bar whether it closes higher (direction) or moves more than usual (size). Answers with the next forecast, the share right over the last 10, 25, 50, 100 and all bars beside the usual answer, each player, and the rival brain. This is a replay in which every answer uses only earlier bars.',
