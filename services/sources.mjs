@@ -104,3 +104,29 @@ export async function find(text) {
   const q = String(text || '').trim().slice(0, 60); if (!q) throw new Refused('Say what to look for');
   return keep(`find:${q.toLowerCase()}`, 3600, async () => ({ found: (await get(`https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(q)}&quotesCount=8&newsCount=0`)).quotes.filter((x) => x.symbol).map((x) => ({ symbol: x.symbol, name: x.shortname || x.longname || x.symbol, kind: x.quoteType, place: x.exchDisp })) }));
 }
+
+async function sec(url) {
+  const response = await fetch(url, { headers: { 'User-Agent': 'ARX-Arena' }, signal: AbortSignal.timeout(12000), redirect: 'error' });
+  if ([401, 403, 429].includes(response.status)) throw new Refused('SEC refused the request.');
+  if (!response.ok) throw Error('SEC unavailable');
+  return response.json();
+}
+
+// The SEC refuses its ticker list to a client that gives no contact, so these numbers are kept here. Each was checked against data.sec.gov on 31 December 2026.
+export const CIK = { AAPL: 320193, NVDA: 1045810, TSLA: 1318605, MSFT: 789019, AMZN: 1018724, GOOGL: 1652044, META: 1326801, JPM: 19617, V: 1403161, 'BRK-B': 1067983, LLY: 59478, AVGO: 1730168, WMT: 104169, NFLX: 1065280, AMD: 2488, INTC: 50863, COIN: 1679788, MSTR: 1050446, PLTR: 1321655, BA: 12927, DIS: 1744489, KO: 21344, NEM: 1164727, ORCL: 1341439, MA: 1141391, COST: 909832, GS: 886982, PFE: 78003, CVX: 93410 };
+export async function filings(symbol) {
+  if (typeof symbol !== 'string' || !/^(?:[a-z]{1,6}(?:[.-][a-z])?|\d{1,10})$/i.test(symbol)) throw new Refused('Enter a US ticker or CIK.');
+  const ticker = symbol.toUpperCase().replace('.', '-'), cik = /^\d+$/.test(symbol) ? symbol : Object.hasOwn(CIK, ticker) ? CIK[ticker] : null;
+  if (cik === null) throw new Refused(`${ticker} is not in the list of ${Object.keys(CIK).length} companies here. Enter its CIK, the company number at sec.gov.`);
+  if (!/^\d{1,10}$/.test(String(cik)) || !Number(cik)) throw new Refused('Unknown US company.');
+  return keep('sec-' + Number(cik), 300, async () => {
+    const data = await sec('https://data.sec.gov/submissions/CIK' + String(cik).padStart(10, '0') + '.json');
+    const recent = data.filings.recent;
+    const rows = recent.accessionNumber.slice(0, 10).map((id, i) => {
+      const form = recent.form[i], date = recent.filingDate[i];
+      if (!/^\d{10}-\d{2}-\d{6}$/.test(id) || typeof form !== 'string' || !/^\d{4}-\d\d-\d\d$/.test(date)) throw Error('Invalid filing');
+      return { form, date, link: 'https://www.sec.gov/Archives/edgar/data/' + Number(cik) + '/' + id.replaceAll('-', '') + '/' + id + '-index.html' };
+    });
+    return { rows };
+  });
+}

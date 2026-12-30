@@ -52,7 +52,9 @@ It understands these orders without any key. For free talk, connect a model: 9ro
 
 The chart keeps your drawings, marks market structure by exact rules, shows volume by price and replays the past with practice trades: [how it works, and what it is worth](docs/STRUCTURE.md). A drawn line can ring when the price crosses it, another market can be laid over the chart, and a desk can hold 2 to 8 charts: [how](docs/CHARTS.md).
 
-## 29 boxes
+## 31 boxes
+
+Position size includes fees on both sides. Save a plan to the journal and enter its exit price when you close it. The journal groups closed results by tag, market and closing weekday. One R is the planned loss at the stop. The largest fall measures the drop from a peak in cumulative R. Records stay in this browser. Restoring a JSON backup replaces them. CSV is for spreadsheets.
 
 Drag, size and save them on as many desks as you like.
 
@@ -61,9 +63,9 @@ Drag, size and save them on as many desks as you like.
 | | |
 |---|---|
 | **Trade** | Ten-minute trade, chart with 26 indicators and drawing, forecast, signal, best hours, position size, luck and ruin, journal |
-| **Markets** | World, Iran, bubble of Tehran gold and coins, heat map, what moves together |
+| **Markets** | Screener, World, Iran, bubble of Tehran gold and coins, heat map, what moves together |
 | **Crypto** | Live order book, trades, options with max pain, funding, fear and greed |
-| **World** | News, calendar, US interest rates, economies since 2000, large traders, 100 years |
+| **World** | SEC filings, news, calendar, US interest rates, economies since 2000, large traders, 100 years |
 | **Tools** | Robots, library of 500 open projects, world clock, notes |
 
 ## The game
@@ -112,7 +114,7 @@ To keep them awake for free without a server, put them on Cloudflare: [`worker/i
 claude mcp add arx-arena -- node services/stdio.mjs
 ```
 
-22 tools, over MCP and a web API without keys: [docs/API.md](docs/API.md).
+24 tools, over MCP and a web API without keys: [docs/API.md](docs/API.md).
 
 ## Documentation
 
