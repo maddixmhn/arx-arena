@@ -7,7 +7,7 @@ import { check, KINDS } from './robot-core.js';
 
 const DESKS = [
   { name: 'Ten minutes', symbol: '^IXIC', frame: '1d', boxes: [['trade', 0, 0, 13, 14], ['chart', 13, 0, 11, 9, { symbol: 'QQQ', frame: '5m', on: ['EMA'] }], ['calendar', 13, 9, 11, 5], ['hours', 0, 14, 8, 6], ['size', 8, 14, 8, 6], ['journal', 16, 14, 8, 6]] },
-  { name: 'World', symbol: 'BTCUSDT', frame: '1h', boxes: [['watch', 0, 0, 6, 14], ['chart', 6, 0, 12, 10, { cone: true, on: ['BOLL', 'VOL'] }], ['book', 18, 0, 6, 10], ['forecast', 6, 10, 9, 8], ['news', 15, 10, 9, 8], ['mood', 0, 14, 6, 8]] },
+  { name: 'World', symbol: 'BTCUSDT', frame: '1h', boxes: [['watch', 0, 0, 7, 14], ['chart', 7, 0, 17, 12, { cone: true, on: ['BOLL', 'VOL'] }], ['forecast', 7, 12, 9, 9], ['structure', 16, 12, 8, 12], ['mood', 0, 14, 7, 7], ['book', 7, 21, 9, 10], ['news', 16, 24, 8, 10]] },
   { name: 'Iran', symbol: 'IR:USD', frame: '1d', boxes: [['iran', 0, 0, 7, 9], ['chart', 7, 0, 17, 9, { on: ['MA'] }], ['toman', 0, 9, 7, 9], ['forecast', 7, 9, 8, 9], ['news', 15, 9, 9, 9, { topic: 'iran' }]] },
   { name: 'Economy', symbol: 'GC=F', frame: '1d', boxes: [['rates', 0, 0, 8, 9], ['economy', 8, 0, 8, 12], ['positions', 16, 0, 8, 9], ['century', 0, 9, 8, 10], ['link', 8, 12, 16, 9]] },
 ];

@@ -1,5 +1,6 @@
 // Every box: name, what it is for, size, and how it is drawn. A linked box follows the market of the desk.
 import { ago, clock, color, el, load, money, pct, plot, put, save, short, signed, svg, tool, updown, zone } from './core.js';
+import { known, pack, practice, unpack } from './chart-core.js';
 import { look } from './look.js';
 import { tradeBox } from './trade.js';
 
@@ -29,38 +30,82 @@ const DRAW = { 'Trend line': 'segment', Ray: 'rayLine', 'Endless line': 'straigh
 let coneReady = false;
 function chartStyles() {
   const up = color('--up'), rise = color('--rise'), fall = color('--fall'), down = color('--down'), line = color('--line'), ink = color('--ink-2'), t = { family: color('--font') || 'Manrope, sans-serif', size: 11, color: ink };
-  return { grid: { show: look.grid, horizontal: { color: line }, vertical: { show: false } }, candle: { bar: { upColor: rise, downColor: fall, noChangeColor: ink, upBorderColor: rise, downBorderColor: fall, upWickColor: rise, downWickColor: fall }, type: look.shape, area: { lineColor: up, lineSize: 2, value: 'close', backgroundColor: [{ offset: 0, color: `${ink}05` }, { offset: 1, color: `${ink}44` }] }, priceMark: { last: {  upColor: rise, downColor: fall, noChangeColor: '#767676', text: { family: t.family, size: 11, paddingLeft: 3, paddingRight: 3, color: color('--on-rise') } }, high: { color: ink }, low: { color: ink } }, tooltip: { text: { ...t } } }, indicator: { bars: [{ style: 'fill', upColor: `${rise}66`, downColor: `${fall}66`, noChangeColor: ink }], lines: [up, '#8a8a8a', '#c4c4c4', '#6b6b6b', '#a8a8a8'].map((c, i) => ({ color: c, size: 1, style: i % 2 ? 'dashed' : 'solid', dashedValue: [4, 3], smooth: false })), circles: [{ style: 'fill', upColor: rise, downColor: fall, noChangeColor: ink }], lastValueMark: { show: false }, tooltip: { text: t } }, overlay: { line: { color: up }, text: { color: color('--bg'), backgroundColor: up, borderColor: up }, polygon: { color: `${down}33` }, point: { color: up, borderColor: `${up}55`, activeColor: up, activeBorderColor: `${up}55` } }, xAxis: { axisLine: { color: line }, tickLine: { show: false }, tickText: t }, yAxis: { axisLine: { show: false }, tickLine: { show: false }, tickText: t }, separator: { color: line }, crosshair: { horizontal: { line: { color: ink }, text: { backgroundColor: color('--soft'), borderColor: line, color: color('--ink') } }, vertical: { line: { color: ink }, text: { backgroundColor: color('--soft'), borderColor: line, color: color('--ink') } } } };
+  return { grid: { show: look.grid, horizontal: { color: line }, vertical: { show: false } }, candle: { bar: { upColor: rise, downColor: fall, noChangeColor: ink, upBorderColor: rise, downBorderColor: fall, upWickColor: rise, downWickColor: fall }, type: look.shape, area: { lineColor: up, lineSize: 2, value: 'close', backgroundColor: [{ offset: 0, color: `${ink}05` }, { offset: 1, color: `${ink}44` }] }, priceMark: { last: {  upColor: rise, downColor: fall, noChangeColor: '#767676', text: { family: t.family, size: 11, paddingLeft: 3, paddingRight: 3, color: color('--on-rise') } }, high: { color: ink }, low: { color: ink } }, tooltip: { showRule: 'follow_cross', text: { ...t } } }, indicator: { bars: [{ style: 'fill', upColor: `${rise}66`, downColor: `${fall}66`, noChangeColor: ink }], lines: [up, '#8a8a8a', '#c4c4c4', '#6b6b6b', '#a8a8a8'].map((c, i) => ({ color: c, size: 1, style: i % 2 ? 'dashed' : 'solid', dashedValue: [4, 3], smooth: false })), circles: [{ style: 'fill', upColor: rise, downColor: fall, noChangeColor: ink }], lastValueMark: { show: false }, tooltip: { showRule: 'follow_cross', text: t } }, overlay: { line: { color: up }, text: { color: color('--bg'), backgroundColor: up, borderColor: up }, polygon: { color: `${down}33` }, rect: { color: `${ink}40`, borderColor: ink }, point: { color: up, borderColor: `${up}55`, activeColor: up, activeBorderColor: `${up}55` } }, xAxis: { axisLine: { color: line }, tickLine: { show: false }, tickText: t }, yAxis: { axisLine: { show: false }, tickLine: { show: false }, tickText: t }, separator: { color: line }, crosshair: { horizontal: { line: { color: ink }, text: { backgroundColor: color('--soft'), borderColor: line, color: color('--ink') } }, vertical: { line: { color: ink }, text: { backgroundColor: color('--soft'), borderColor: line, color: color('--ink') } } } };
+}
+const KIND = { break: 'break', turn: 'turn', sweep: 'sweep', gap: 'gap', block: 'block' };
+function overlays(K) {
+  if (coneReady) return; coneReady = true; const text = (x, y, words, c, align = 'left') => ({ type: 'text', attrs: { x, y, text: words, align, baseline: 'bottom' }, styles: { color: c, size: 10, family: color('--font') || 'Manrope, sans-serif', backgroundColor: 'transparent', borderSize: 0, paddingLeft: 3, paddingRight: 3, paddingTop: 0, paddingBottom: 1 }, ignoreEvent: true });
+  K.registerOverlay({ name: 'cone', totalStep: 1, needDefaultPointFigure: false, createPointFigures: ({ coordinates: c, overlay }) => { if (c.length < 3) return []; const n = (c.length - 1) / 2, up = c.slice(0, n + 1), low = [c[0], ...c.slice(n + 1)]; return [{ type: 'polygon', attrs: { coordinates: [...up, ...low.reverse()] }, styles: { style: 'fill', color: overlay.extendData }, ignoreEvent: true }]; } });
+  K.registerOverlay({ name: 'zone', totalStep: 1, needDefaultPointFigure: false, createPointFigures: ({ coordinates: [a, b], overlay, bounding }) => (b ? [{ type: 'rect', attrs: { x: a.x, y: Math.min(a.y, b.y), width: Math.max(0, bounding.width - a.x), height: Math.max(1, Math.abs(a.y - b.y)) }, styles: { style: overlay.extendData.fill ? 'fill' : 'stroke_fill', color: `${overlay.extendData.ink}1f`, borderColor: `${overlay.extendData.ink}88`, borderSize: overlay.extendData.fill ? 0 : 1 }, ignoreEvent: true }, text(Math.max(a.x, 0), Math.min(a.y, b.y), overlay.extendData.words, overlay.extendData.ink)] : []) });
+  K.registerOverlay({ name: 'level', totalStep: 1, needDefaultPointFigure: false, createPointFigures: ({ coordinates: [a, b], overlay }) => (b ? [{ type: 'line', attrs: { coordinates: [a, { x: b.x, y: a.y }] }, styles: { style: overlay.extendData.dash ? 'dashed' : 'solid', dashedValue: [3, 3], color: overlay.extendData.ink, size: 1 }, ignoreEvent: true }, text(b.x, a.y, overlay.extendData.words, overlay.extendData.ink, 'right')] : []) });
+  K.registerOverlay({ name: 'volumes', totalStep: 1, needDefaultPointFigure: false, createPointFigures: ({ overlay, bounding, yAxis }) => { const v = overlay.extendData, top = Math.max(...v.rows), y = (p) => yAxis.convertToPixel(p); return [...v.rows.map((s, i) => { const p = v.low + i * v.step, w = (s / top) * bounding.width * 0.22, inside = p >= v.from - 1e-9 && p < v.to - 1e-9; return { type: 'rect', attrs: { x: bounding.width - w, y: y(p + v.step), width: w, height: Math.max(1, y(p) - y(p + v.step) - 1) }, styles: { style: 'fill', color: `${v.ink}${inside ? '3d' : '1c'}` }, ignoreEvent: true }; }), { type: 'line', attrs: { coordinates: [{ x: bounding.width * 0.7, y: y(v.busiest) }, { x: bounding.width, y: y(v.busiest) }] }, styles: { style: 'solid', color: v.ink, size: 1 }, ignoreEvent: true }]; } });
 }
 function chartBox(body, ctx) {
-  const K = window.klinecharts, s = ctx.state; s.on ??= ['EMA', 'VOL']; body.classList.add('flush');
-  if (!coneReady) { coneReady = true; K.registerOverlay({ name: 'cone', totalStep: 1, needDefaultPointFigure: false, createPointFigures: ({ coordinates: c, overlay }) => { if (c.length < 3) return []; const n = (c.length - 1) / 2, up = c.slice(0, n + 1), low = [c[0], ...c.slice(n + 1)]; return [{ type: 'polygon', attrs: { coordinates: [...up, ...low.reverse()] }, styles: { style: 'fill', color: overlay.extendData }, ignoreEvent: true }]; } }); }
-  const tools = el('div', { className: 'tools' }), host = el('div', { style: 'min-height:0' }); put(body, el('div', { className: 'chart' }, tools, host));
-  const chart = K.init(host, { styles: chartStyles(), customApi: undefined }); if (look.zone) chart.setTimezone(look.zone); let stop, run = 0, len = 0, marks = [];
+  const K = window.klinecharts, s = ctx.state; s.on ??= ['EMA', 'VOL']; body.classList.add('flush'); overlays(K);
+  const tools = el('div', { className: 'tools' }), host = el('div', { style: 'min-height:0' }), foot = el('div', { className: 'tools replay', hidden: true }); put(body, el('div', { className: 'chart' }, tools, host, foot));
+  const chart = K.init(host, { styles: chartStyles(), customApi: undefined }); if (look.zone) chart.setTimezone(look.zone); let stop, run = 0, data = [], map = null, past = null;
   const size = new ResizeObserver(() => chart.resize()); size.observe(host);
   const show = (n) => (INDICATORS[n] ? chart.createIndicator(n, true, { id: 'candle_pane' }) : chart.createIndicator(n, false, { id: `p-${n}`, height: 70 }));
   s.on.forEach(show);
+
+  // Drawings belong to a market and stay until they are removed.
+  const all = () => load('tlDrawings', {}), mine = new Map(), times = () => data.map((x) => x.timestamp);
+  const keep = () => { const list = [...mine.values()].map((o) => ({ name: o.name, points: pack(o.points, times()), ...(o.extendData && { text: o.extendData }) })), kept = all(); if (list.length) kept[ctx.symbol()] = list; else delete kept[ctx.symbol()]; save('tlDrawings', kept); };
+  const drawn = ({ overlay: o }) => { mine.set(o.id, { name: o.name, points: o.points.map((p) => ({ ...p })), extendData: o.extendData }); keep(); return false; };
+  const gone = ({ overlay: o }) => { if (mine.delete(o.id)) keep(); return false; };
+  const draw = (o) => chart.createOverlay({ ...o, groupId: 'mine', onDrawEnd: drawn, onPressedMoveEnd: drawn, onRemoved: gone });
+  const wipe = (group) => chart.removeOverlay({ groupId: group });
+  const restore = () => { mine.clear(); wipe('mine'); for (const d of all()[ctx.symbol()] || []) { const points = unpack(d.points, times()), id = draw({ name: d.name, points, ...(d.text && { extendData: d.text }) }); if (typeof id === 'string') mine.set(id, { name: d.name, points: points.map((p) => (p.timestamp != null ? p : { ...p })), extendData: d.text }); } };
+
+  const press = (name, on, onclick, title = '') => el('button', { textContent: name, title, ariaPressed: !!on, onclick });
+  const flip = (key, after) => () => { s[key] = !s[key]; ctx.changed(); bar(); after(run); };
   const bar = () => {
     const f = ctx.frame(), m = ctx.markets.find((x) => x.symbol === ctx.symbol()), source = m?.source || (/USDT$/.test(ctx.symbol()) ? 'binance' : 'yahoo'), fits = ctx.frames.filter((x) => (source === 'iran' ? x === '1d' : source === 'yahoo' ? !['1s', '4h'].includes(x) : true));
     tools.replaceChildren(...fits.map((x) => el('button', { textContent: x, ariaPressed: x === f, onclick: () => { s.frame = x; ctx.changed(); go(); } })), el('i'),
       el('select', { ariaLabel: 'Indicators', onchange: (e) => { const n = e.target.value; if (s.on.includes(n)) { s.on = s.on.filter((x) => x !== n); chart.removeIndicator(INDICATORS[n] ? 'candle_pane' : `p-${n}`, n); } else { s.on = [...s.on, n]; show(n); } ctx.changed(); bar(); } }, el('option', { textContent: 'Indicators', value: '', hidden: true }), Object.keys(INDICATORS).map((n) => el('option', { value: n, textContent: `${s.on.includes(n) ? '✓ ' : ''}${n}` }))),
-      el('select', { ariaLabel: 'Draw', onchange: (e) => { chart.createOverlay({ name: DRAW[e.target.value], ...(e.target.value === 'Note' && { extendData: prompt('Text of the note') || 'Note' }) }); e.target.value = ''; } }, el('option', { textContent: 'Draw', value: '', hidden: true }), Object.keys(DRAW).map((n) => el('option', { value: n, textContent: n }))),
-      el('button', { textContent: 'Clear', onclick: () => { chart.removeOverlay(); marks = []; } }), el('i'), el('button', { textContent: 'Forecast', ariaPressed: !!s.cone, onclick: () => { s.cone = !s.cone; ctx.changed(); bar(); cone(run); } }));
+      el('select', { ariaLabel: 'Draw', disabled: !data.length, onchange: (e) => { draw({ name: DRAW[e.target.value], ...(e.target.value === 'Note' && { extendData: prompt('Text of the note') || 'Note' }) }); e.target.value = ''; } }, el('option', { textContent: 'Draw', value: '', hidden: true }), Object.keys(DRAW).map((n) => el('option', { value: n, textContent: n }))),
+      press('Clear', false, () => { mine.clear(); wipe('mine'); keep(); }, 'Remove my drawings'), el('i'),
+      press('Structure', s.map, flip('map', marks), 'Breaks, sweeps, gaps and blocks'), press('Volume', s.volume, flip('volume', marks), 'Volume by price, last 300 bars'), press('Forecast', s.cone, flip('cone', cone)), press('Replay', past, () => (past ? live() : rewind())));
   };
   const cone = async (me) => {
-    marks.forEach((id) => chart.removeOverlay(id)); marks = []; if (!s.cone) { chart.setOffsetRightDistance(60); return; }
-    try { const f = await tool('forecast', { symbol: ctx.symbol(), frame: ctx.frame() }); if (me !== run || !s.cone || !f.ok) return; const st = f.steps.filter((x) => x.range), last = len - 1; chart.setOffsetRightDistance(170); marks = [chart.createOverlay({ name: 'cone', lock: true, extendData: `${color('--blue')}38`, points: [{ dataIndex: last, value: f.price }, ...st.map((x) => ({ dataIndex: last + x.bars, value: x.range.high })), ...st.map((x) => ({ dataIndex: last + x.bars, value: x.range.low }))] })]; } catch { /* the chart is useful without it */ }
+    wipe('cone'); if (!s.cone || past) { chart.setOffsetRightDistance(60); return; }
+    try { const f = await tool('forecast', { symbol: ctx.symbol(), frame: ctx.frame() }); if (me !== run || !s.cone || past || !f.ok) return; const st = f.steps.filter((x) => x.range), last = data.length - 1; wipe('cone'); chart.setOffsetRightDistance(170); chart.createOverlay({ name: 'cone', groupId: 'cone', lock: true, extendData: `${color('--blue')}38`, points: [{ dataIndex: last, value: f.price }, ...st.map((x) => ({ dataIndex: last + x.bars, value: x.range.high })), ...st.map((x) => ({ dataIndex: last + x.bars, value: x.range.low }))] }); } catch { /* the chart is useful without it */ }
   };
+  const marks = async (me) => {
+    wipe('map'); if (!s.map && !s.volume) return;
+    try { if (!map) { const got = await tool('structure', { symbol: ctx.symbol(), frame: ctx.frame() }); if (me !== run) return; map = got; } } catch { return; }
+    wipe('map'); const ink = color('--up'), soft = '#8a8a8a', now = past ? data[past.at - 1].timestamp : Infinity, put2 = (o) => chart.createOverlay({ ...o, groupId: 'map', lock: true, zLevel: -1 });
+    if (s.volume && map.volume && !past) put2({ name: 'volumes', points: [{ timestamp: data.at(-1).timestamp, value: map.volume.busiest }], extendData: { ...map.volume, ink } });
+    if (!s.map) return; const { lines, zones } = known(map.events, now), word = (e) => `${KIND[e.kind]} ${e.side > 0 ? 'up' : 'down'}`;
+    zones.forEach((z) => put2({ name: 'zone', points: [{ timestamp: z.start, value: z.high }, { timestamp: z.time, value: z.low }], extendData: { ink: z.side > 0 ? ink : soft, fill: z.kind === 'gap', words: word(z) } }));
+    lines.forEach((l) => put2({ name: 'level', points: [{ timestamp: l.start, value: l.price }, { timestamp: l.time, value: l.price }], extendData: { ink: l.side > 0 ? ink : soft, dash: l.kind === 'sweep', words: word(l) } }));
+  };
+
+  // Replay: the past again, bar by bar. Nothing later is on the screen.
+  const price = () => data[past.at - 1].close, halt = () => { clearInterval(past?.timer); if (past) past.timer = null; };
+  const cut = () => { chart.applyNewData(data.slice(0, past.at)); marks(run); foot2(); };
+  const step = () => { if (past.at >= data.length) { halt(); foot2(); return; } chart.updateData(data[past.at++]); if (s.map) marks(run); foot2(); };
+  const foot2 = () => {
+    const p = past.paper.state(price()), act = (side) => () => { if (side) past.paper.trade(side, price()); else past.paper.close(price()); foot2(); };
+    const range = el('input', { type: 'range', min: 50, max: data.length, value: past.at, ariaLabel: 'Moment', onchange: (e) => { halt(); past.at = +e.target.value; past.paper = practice(); cut(); } });
+    foot.replaceChildren(press(past.timer ? 'Pause' : 'Play', false, () => { if (past.timer) halt(); else past.timer = setInterval(step, 700 / past.speed); foot2(); }), press('Next bar', false, () => { halt(); step(); }), press(`${past.speed}×`, false, () => { past.speed = { 1: 3, 3: 10, 10: 1 }[past.speed]; if (past.timer) { halt(); past.timer = setInterval(step, 700 / past.speed); } foot2(); }, 'Speed'), range, el('i'),
+      press('Long', p.side > 0, act(1)), press('Short', p.side < 0, act(-1)), ...(p.side ? [press('Close', false, act(0))] : []), el('span', { className: 'num', textContent: p.side ? `now ${signed(p.now)}` : p.count ? `${p.won} of ${p.count} won, ${signed(p.total)}` : 'Practice, no money. 0.1% cost per trade' }));
+  };
+  const rewind = () => { if (data.length < 120) return; stop?.(); stop = null; past = { at: Math.max(60, data.length - 200), speed: 1, timer: null, paper: practice() }; foot.hidden = false; bar(); cone(run); cut(); };
+  const live = () => { halt(); past = null; foot.hidden = true; go(); };
+
   async function go() {
-    const me = ++run; stop?.(); stop = null; bar();
+    const me = ++run; stop?.(); stop = null; halt(); past = null; foot.hidden = true; map = null; wipe('map'); wipe('cone'); mine.clear(); wipe('mine'); data = []; chart.clearData(); ctx.title('Loading…'); bar();
     try {
       const sym = ctx.symbol(), f = ctx.frame(), c = await tool('candles', { symbol: sym, frame: f, count: 1500 }); if (me !== run) return;
-      const data = [...c.bars, ...(c.moving ? [c.moving] : [])].map((b) => ({ timestamp: b.time, open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume })), p = data.at(-1)?.close || 1; len = data.length;
-      chart.setPriceVolumePrecision(p >= 1e5 ? 0 : p >= 100 ? 2 : p >= 1 ? 4 : 6, 2); chart.applyNewData(data); ctx.title(`${c.market.name}, ${f}`); cone(me);
-      if (c.market.source === 'binance' && f !== '1y') stop = stream(sym, `kline_${f === '1mo' ? '1M' : f}`, ({ k }) => { if (me === run && k) chart.updateData({ timestamp: k.t, open: +k.o, high: +k.h, low: +k.l, close: +k.c, volume: +k.v }); });
-      else { const t = setInterval(async () => { if (document.hidden) return; try { const n = await tool('candles', { symbol: sym, frame: f, count: 2 }); if (me === run && n.moving) { const { time, ...b } = n.moving; chart.updateData({ timestamp: time, ...b }); } } catch { /* next time */ } }, 15000); stop = () => clearInterval(t); }
-    } catch (e) { if (me === run) ctx.title(e.message); }
+      data = [...c.bars, ...(c.moving ? [c.moving] : [])].map((b) => ({ timestamp: b.time, open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume })); const p = data.at(-1)?.close || 1;
+      chart.setPriceVolumePrecision(p >= 1e5 ? 0 : p >= 100 ? 2 : p >= 1 ? 4 : 6, 2); chart.applyNewData(data); ctx.title(`${c.market.name}, ${f}`); bar(); restore(); cone(me); marks(me);
+      const news = (b) => { if (me !== run || past) return; if (b.timestamp === data.at(-1)?.timestamp) data[data.length - 1] = b; else if (b.timestamp > (data.at(-1)?.timestamp ?? 0)) data.push(b); chart.updateData(b); };
+      if (c.market.source === 'binance' && f !== '1y') stop = stream(sym, `kline_${f === '1mo' ? '1M' : f}`, ({ k }) => { if (k) news({ timestamp: k.t, open: +k.o, high: +k.h, low: +k.l, close: +k.c, volume: +k.v }); });
+      else { const t = setInterval(async () => { if (document.hidden) return; try { const n = await tool('candles', { symbol: sym, frame: f, count: 2 }); if (n.moving) { const { time, ...b } = n.moving; news({ timestamp: time, ...b }); } } catch { /* next time */ } }, 15000); stop = () => clearInterval(t); }
+    } catch (e) { if (me === run) { ctx.title(e.message); tools.append(press('Try again', false, go)); } }
   }
-  go(); return { market: go, theme: () => { chart.setStyles(chartStyles()); chart.setTimezone(look.zone || Intl.DateTimeFormat().resolvedOptions().timeZone); }, stop() { run++; stop?.(); size.disconnect(); K.dispose(host); } };
+  go(); return { market: go, theme: () => { chart.setStyles(chartStyles()); chart.setTimezone(look.zone || Intl.DateTimeFormat().resolvedOptions().timeZone); marks(run); }, stop() { run++; halt(); stop?.(); mine.clear(); size.disconnect(); K.dispose(host); } };
 }
 
 const forecastBox = live(300, (c) => tool('forecast', { symbol: c.symbol(), frame: c.frame() }), (body, d, ctx) => {
@@ -69,6 +114,14 @@ const forecastBox = live(300, (c) => tool('forecast', { symbol: c.symbol(), fram
   put(body, el('div', { className: 'big num', textContent: s.range ? `${money(s.range.low)} – ${money(s.range.high)}` : money(d.price) }), el('p', { className: 'dim', textContent: s.range ? `The next bar, 9 times in 10. On ${s.range.tested.toLocaleString('en-US')} past bars this range held ${pct(s.range.inside, 1)} of the time.` : 'Too little history for a range.' }),
     table(['After', '>Low', '>High', '>Held', '>Up', '>Right'], d.steps.map((x) => el('tr', {}, td(`${x.bars} bar${x.bars > 1 ? 's' : ''}`), td(x.range ? money(x.range.low) : '–', 'r num'), td(x.range ? money(x.range.high) : '–', 'r num'), td(x.range ? pct(x.range.inside, 1) : '–', 'r num'), td(x.direction ? pct(x.direction.up) : '–', 'r num'), td(x.direction ? pct(x.direction.right) : '–', 'r num')))),
     note(w ? (d.steps.some((x) => x.direction?.useful) ? 'The direction beats a plain guess here.' : 'The range is reliable. The direction is not: it was right about as often as always saying the same. Do not trade on it alone.') : ''));
+});
+
+const WORDS = { break: 'Break', turn: 'Turn', sweep: 'Sweep', gap: 'Gap', block: 'Block' };
+const structureBox = live(120, (c) => tool('structure', { symbol: c.symbol(), frame: c.frame() }), (body, d, ctx) => {
+  ctx.title(`${d.market.name}, ${d.frame}`); const last = d.events.filter((e) => ['break', 'turn', 'sweep'].includes(e.kind)).at(-1), open = d.events.filter((e) => e.low != null && !e.filled), near = (side) => open.filter((z) => z.side === side).sort((a, b) => Math.abs(a.low - d.price) - Math.abs(b.low - d.price))[0], up = near(1), down = near(-1);
+  put(body, el('div', { className: 'big', textContent: d.trend === 'not clear' ? 'Not clear' : `Structure ${d.trend}` }), kv([last && ['Last event', `${WORDS[last.kind]} ${last.side > 0 ? 'up' : 'down'} at ${money(last.price)}`], ['High to take', d.high ? money(d.high) : 'none'], ['Low to take', d.low ? money(d.low) : 'none'], d.place && ['Price is in', `${d.place.name}, ${pct(d.place.share)} of the range`], up && ['Open zone, buyers', `${money(up.low)} – ${money(up.high)}`], down && ['Open zone, sellers', `${money(down.low)} – ${money(down.high)}`], d.volume && ['Busiest price', money(d.volume.busiest)]]),
+    el('div', { style: 'height:12px' }), table(['10 bars later', '>Seen', '>Right', '>Any bar'], d.worth.map((w) => el('tr', {}, el('td', {}, `${WORDS[w.kind]} ${w.side > 0 ? 'up' : 'down'} `, w.better && el('span', { className: 'tag long', textContent: 'better' })), td(w.count, 'r num'), td(pct(w.right, 1), 'r num'), td(pct(w.usual, 1), 'r num')))),
+    note(d.worth.some((w) => w.better) ? 'Marked rows did better than any other bar here. With this many rows one can do so by luck.' : 'No pattern beat an ordinary bar on this market. Use it as a map, not as a signal.'));
 });
 
 const signalBox = live(120, (c) => tool('signal', { symbol: c.symbol(), frame: c.frame(), account: load('tlAccount', 1000), risk: load('tlRisk', 1) }), (body, d, ctx) => {
@@ -127,7 +180,8 @@ function robotsBox(body, ctx) { const draw = () => { const l = ctx.robots.list()
 
 export const boxes = {
   trade: { name: 'Ten-minute trade', about: 'When to enter, long or short, stop, and when to close', kind: 'Trade', w: 13, h: 13, make: tradeBox },
-  chart: { name: 'Chart', about: '26 indicators, drawing, live prices, forecast cone', kind: 'Trade', w: 13, h: 11, linked: true, make: chartBox },
+  chart: { name: 'Chart', about: '26 indicators, saved drawings, structure, volume by price, replay with practice trades', kind: 'Trade', w: 13, h: 11, linked: true, make: chartBox },
+  structure: { name: 'Structure', about: 'Breaks, sweeps, gaps and blocks by exact rules, with how often each was right', kind: 'Trade', w: 8, h: 11, linked: true, make: structureBox },
   forecast: { name: 'Forecast', about: 'Where the price goes 9 times in 10, with its record', kind: 'Trade', w: 8, h: 9, linked: true, make: forecastBox },
   signal: { name: 'Signal', about: '10 strategies tested on the whole past', kind: 'Trade', w: 8, h: 11, linked: true, make: signalBox },
   hours: { name: 'Best hours', about: 'The times of day when a market really moves', kind: 'Trade', w: 8, h: 6, linked: true, make: hoursBox },
