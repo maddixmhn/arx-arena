@@ -68,3 +68,12 @@ test('SEC ticker lookup, fixed agent, safe links, CIK refusal and missing compan
   assert.equal(urls[2],'https://data.sec.gov/submissions/CIK0001067983.json');
   assert.equal(urls.length,3);
 });
+
+test('the route name that Vercel adds is not a rule', async t => {
+  const { handle } = await import('../services/http.mjs');
+  t.mock.method(globalThis, 'fetch', async () => { throw Error('offline'); });
+  const answer = await handle(new Request('http://x/api/screen?ema200=above&tool=screen')), body = await answer.json();
+  assert.equal(answer.status, 200, JSON.stringify(body));
+  assert.ok(body.rows.length > 20 && body.rows.every(r => r.status === 'no answer'));
+  assert.equal((await handle(new Request('http://x/api/screen?wrong=1&tool=screen'))).status, 400);
+});
