@@ -50,7 +50,7 @@ Write in English or Persian. It opens boxes, works things out and sets robots.
 
 It understands these orders without any key. For free talk, connect a model: 9router, Ollama, LM Studio, OpenRouter, Groq, OpenAI, xAI or any service in the OpenAI format. The key stays in your browser.
 
-The chart keeps your drawings, marks market structure by exact rules, shows volume by price and replays the past with practice trades: [how it works, and what it is worth](docs/STRUCTURE.md).
+The chart keeps your drawings, marks market structure by exact rules, shows volume by price and replays the past with practice trades: [how it works, and what it is worth](docs/STRUCTURE.md). A drawn line can ring when the price crosses it, another market can be laid over the chart, and a desk can hold 2 to 8 charts: [how](docs/CHARTS.md).
 
 ## 29 boxes
 
