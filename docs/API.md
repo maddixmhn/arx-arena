@@ -20,7 +20,7 @@ All answers are JSON. No key is needed. Errors are `{"error": "..."}` with statu
 | `rates` `economy` `positions` `find` | US yields, countries, large traders, search. `GET /api` lists every input |
 | `GET /api/screen?rsiAbove=50&ema200=above` | All listed markets, latest closed day. Combine strict rsiAbove and rsiBelow (14 days), ema50 and ema200 (above or below), nearHigh (maximum percent below the 52-week high), volume (minimum multiple of the prior 20 days’ mean), change (minimum daily percent), trend (up or down). Missing data returns no answer. |
 | `GET /api/filings?symbol=AAPL` | Latest ten SEC filings of a US company. 29 large companies by ticker, every other one by its CIK number. |
-| `POST /api/mcp` | The same 24 as MCP tools, over streamable HTTP |
+| `POST /api/mcp` | The same 24 as MCP tools, over streamable HTTP. Each answer also comes as `structuredContent`, and is kept as long as the web cache keeps it |
 
 Time frames: `1s` `1m` `5m` `15m` `1h` `4h` `1d` `1w` `1mo` `1y`. `1s` and `4h` are for crypto only.
 
