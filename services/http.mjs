@@ -3,10 +3,9 @@ import { candles } from '../engine/data.mjs';
 // The web API: GET /api/<tool>?name=value, and MCP at POST /api/mcp.
 import { Refused } from '../engine/data.mjs';
 import { answer } from './mcp.mjs';
-import { call, tools } from './tools.mjs';
+import { call, hold, tools } from './tools.mjs';
 
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type, mcp-protocol-version, mcp-session-id' };
-const KEEP = { screen: 60, filings: 300, seer: 3600, sayings: 86400, arena: 5, today: 3, hours: 3600, markets: 3600, history: 86400, scan: 300, signal: 60, candles: 5, forecast: 60, news: 300, calendar: 1800, options: 60, funding: 60, book: 2, mood: 1800, rates: 3600, economy: 86400, positions: 21600, find: 86400 };
 const send = (body, status = 200, headers = {}) => Response.json(body, { status, headers: { ...CORS, 'cache-control': 'no-store', ...headers } });
 
 export async function handle(request) {
@@ -36,8 +35,8 @@ export async function handle(request) {
   }
   if (!Object.hasOwn(tools, name)) return send({ error: 'Not found' }, 404);
   url.searchParams.delete('tool'); // Vercel adds the name of the route api/[tool] to every request
-  const query = Object.fromEntries(url.searchParams), hold = query.frame === '1s' ? 1 : KEEP[name];
-  try { return send(await call(name, query), 200, { 'cache-control': `public, max-age=0, s-maxage=${hold}, stale-while-revalidate=${hold * 2}` }); } catch (e) {
+  const query = Object.fromEntries(url.searchParams), keep = hold(name, query);
+  try { return send(await call(name, query), 200, { 'cache-control': `public, max-age=0, s-maxage=${keep}, stale-while-revalidate=${keep * 2}` }); } catch (e) {
     if (e instanceof Refused) return send({ error: e.message }, 400);
     console.error(name, e.message);
     return send({ error: 'The price source did not answer. Try again in a minute.' }, 502);

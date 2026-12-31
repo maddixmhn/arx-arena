@@ -3,12 +3,12 @@ import { spawn } from 'node:child_process';
 import test, { afterEach } from 'node:test';
 import { candles, clean, MARKETS, yearly } from '../engine/data.mjs';
 import { handle } from '../services/http.mjs';
-import { answer } from '../services/mcp.mjs';
+import { answer, forget } from '../services/mcp.mjs';
 import { readFeed } from '../services/sources.mjs';
 import { walk } from './engine.test.mjs';
 
 const real = globalThis.fetch;
-afterEach(() => { globalThis.fetch = real; });
+afterEach(() => { globalThis.fetch = real; forget(); });
 const DAY = 86400000;
 /** Stands in for the price sources, with bars that end today. */
 function prices(n = 1200) {
@@ -76,4 +76,22 @@ test('MCP works over the web and over standard input', async () => {
   const p = spawn(process.execPath, ['services/stdio.mjs'], { cwd: new URL('..', import.meta.url) }); let out = '';
   p.stdout.on('data', (d) => { out += d; }); p.stdin.end('oops\n{"jsonrpc":"2.0","id":9,"method":"tools/list"}\n'); await new Promise((r) => p.on('close', r));
   const lines = out.trim().split('\n').map((l) => JSON.parse(l)); assert.equal(lines[0].error.code, -32700); assert.equal(lines[1].result.tools.length, 24);
+});
+
+test('MCP answers carry structured data, are kept for a while, and failures are logged and not kept', async (t) => {
+  prices(); const good = globalThis.fetch; let asked = 0;
+  globalThis.fetch = async (u) => { asked += 1; return good(u); };
+  const ask = (args, id = 1) => answer({ jsonrpc: '2.0', id, method: 'tools/call', params: { name: 'candles', arguments: args } });
+  const first = (await ask({ symbol: 'AAPL', count: 50 })).result;
+  assert.deepEqual(first.structuredContent, JSON.parse(first.content[0].text)); assert.equal(first.structuredContent.bars.length, 50);
+  const once = asked; assert.ok(once > 0);
+  await ask({ count: 50, symbol: 'AAPL' }, 2); assert.equal(asked, once, 'the same question in another order is answered from memory');
+  await ask({ symbol: 'AAPL', count: 60 }, 3); assert.ok(asked > once, 'a different question asks the source');
+  forget(); const logged = t.mock.method(console, 'error', () => {});
+  globalThis.fetch = async () => { throw new Error('secret host down'); };
+  const down = (await ask({ symbol: 'MSFT' }, 4)).result;
+  assert.equal(down.isError, true); assert.doesNotMatch(down.content[0].text, /secret/); assert.equal(logged.mock.callCount(), 1); assert.match(logged.mock.calls[0].arguments.join(' '), /candles secret host down/);
+  globalThis.fetch = good; assert.equal((await ask({ symbol: 'MSFT' }, 5)).result.isError, undefined, 'a failure is not kept');
+  const list = (await answer({ jsonrpc: '2.0', id: 6, method: 'tools/call', params: { name: 'history', arguments: { part: 'us_market_daily' } } })).result;
+  assert.equal(list.structuredContent.us_market_daily.from, '1926-07-01');
 });
