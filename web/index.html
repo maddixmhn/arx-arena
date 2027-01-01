@@ -2,25 +2,88 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ARX Arena: ten minutes a day</title>
-<meta name="description" content="When to come, long or short, and when to close. An open trading terminal of boxes with an agent, robots and an honest record.">
-<meta property="og:title" content="ARX Arena: ten minutes a day"><meta property="og:image" content="https://arx-arena.vercel.app/shots/today.webp"><meta name="theme-color" content="#ffffff">
+<title>ARX Arena: look first, trade fair</title>
+<meta name="description" content="An open trading terminal: live charts of shares, crypto, gold, currencies and Tehran, signals that must prove themselves first, a fair-play watch, an agent and an honest record.">
+<meta property="og:title" content="ARX Arena: look first, trade fair"><meta property="og:image" content="https://arx-arena.vercel.app/shots/today.webp"><meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/mark.svg"><link rel="manifest" href="/app.webmanifest"><link rel="stylesheet" href="/base.css"><link rel="stylesheet" href="/home.css">
+<script src="/vendor/klinecharts.js" defer></script>
 </head>
 <body>
-<header class="wrap"><a class="logo" href="/"><svg viewBox="100 84 312 344" aria-hidden="true"><path fill="currentColor" d="M116,92h66v46h41v-46h66v46h41v-46h66v96L352,236 404,420H306L256,300 206,420H108L160,236 116,188Z"/></svg>ARX Arena</a><nav><a href="#trade">The trade</a><a href="#agent">Agent</a><a href="/arena">Game</a><a href="/traders">Traders</a><a href="/live">Live</a><a href="/seer">Seer</a><a href="/fair">Fair play</a><a href="#connect">Connect</a><a href="https://github.com/maddixmhn/arx-arena">GitHub</a></nav><a class="pill main" href="/desk">Open the desk</a></header>
+<header class="top">
+  <div class="wrap bar">
+    <a class="logo" href="/"><svg viewBox="100 84 312 344" aria-hidden="true"><path fill="currentColor" d="M116,92h66v46h41v-46h66v46h41v-46h66v96L352,236 404,420H306L256,300 206,420H108L160,236 116,188Z"/></svg>ARX Arena</a>
+    <form class="search" id="search" role="search"><input id="q" type="search" placeholder="Search markets, companies, coins" aria-label="Search markets" autocomplete="off"><kbd>/</kbd></form>
+    <nav aria-label="Main"><a href="#markets">Markets</a><a href="/desk">Chart</a><a href="#fair">Fair game</a><a href="/arena">Game</a><a href="/traders">Traders</a><a href="/seer">Seer</a><a href="/fair">Fair play</a><a href="#connect">Connect</a></nav>
+    <button class="pill ghost" id="theme" type="button" aria-label="Dark or light">◐</button>
+    <a class="pill main" href="/desk">Open the desk</a>
+  </div>
+  <div class="tape" id="tape" aria-label="Prices now"><div class="tape-row" id="tape-row"></div></div>
+</header>
 <main>
-  <section class="hero wrap"><h1>Ten minutes.<br>One trade.</h1><div><p>ARX Arena tells you when to come, long or short, where the stop is and when to close. Then it lets you go.</p><div class="row"><a class="pill main" href="/desk">Open the desk</a><a class="pill" href="https://github.com/maddixmhn/arx-arena">See the code</a></div></div></section>
-  <div class="reel" id="reel" aria-hidden="true"></div>
-  <section class="wide" id="trade"><img src="/shots/today.webp" width="1600" height="1000" alt="The ten-minute trade with its clock, chart, calendar and journal" loading="lazy"><div class="wrap"><h2>Come at the open. Leave ten minutes later.</h2><p>The Nasdaq moves most when New York opens. ARX Arena waits for the first five minutes, says long or short, gives the stop and the size, and rings when it is time to close. It won 27 of 39 days tested up to 28 December 2026. That is promising, not proven, and every new day is added to the record.</p></div></section>
-  <section class="wrap split" id="agent"><img src="/shots/world.webp" width="1600" height="1000" alt="The agent forecasts bitcoin; the chart shows the range as a cone" loading="lazy"><div><h2>Say it. The agent does it.</h2><p>“Forecast gold.” “Tell me when bitcoin is below 45000.” It opens the boxes, works it out and builds the robot, in English or Persian, without a key.</p><p class="dim">31 boxes to place and size as you like, or connect your own model for free talk.</p></div></section>
-  <section class="wrap split"><div><h2>Tehran beside New York.</h2><p>Dollar, gold and coins of the free market, and how much of a coin is bubble. In the same terminal as shares, crypto, options and interest rates.</p></div><img src="/shots/iran.webp" width="1600" height="1000" alt="Iran desk with the dollar, gold, coins and Persian news" loading="lazy"></section>
-  <section class="wrap split" id="proof"><div><h2>It says “no trade” more often than “buy”.</h2><p>Before a signal reaches you, ARX Arena replays it on the whole past of that market, with costs. It must win overall, win again in the newest 30%, beat entering at any time, and be too good to be luck.</p><p class="dim">Most ideas fail. You can read why each one did.</p></div>
-    <table id="live"><caption>Right now, on daily bars</caption><tbody><tr><td>Reading the markets…</td></tr></tbody></table></section>
-  <section class="wrap connect" id="connect"><h2>Bring your own AI.</h2><p>Add ARX Arena to Claude, Codex, VS Code or OpenCode as an MCP server, or connect the desk to 9router, Ollama or any model you run.</p><pre tabindex="0"><code>claude mcp add --transport http arx-arena <span id="host">https://arx-arena</span>/api/mcp</code></pre><p>To host it yourself you need Node 22 and nothing else.</p><pre tabindex="0"><code>git clone https://github.com/maddixmhn/arx-arena
+  <section class="hero wrap">
+    <div class="pitch">
+      <p class="kicker">Open source · no account · no orders</p>
+      <h1>Look first.<br>Trade fair.</h1>
+      <p>Live charts of shares, crypto, gold, currencies and the Tehran market. Signals that must win on the past before you see them, and a watch on the tricks whales use.</p>
+      <div class="row"><a class="pill main" href="/desk">Open the desk</a><a class="pill" href="https://github.com/maddixmhn/arx-arena">See the code</a></div>
+    </div>
+    <figure class="stage" aria-label="Live chart">
+      <div class="stage-head">
+        <div><b id="stage-name">Bitcoin</b> <span class="num" id="stage-price">—</span> <span class="chg" id="stage-change"></span></div>
+        <div class="seg" id="frames" role="group" aria-label="Bar length"><button type="button" data-frame="1h">1H</button><button type="button" data-frame="1d" aria-pressed="true">1D</button><button type="button" data-frame="1w">1W</button></div>
+      </div>
+      <div class="chips" id="featured" role="group" aria-label="Market"></div>
+      <div class="chart" id="chart"><p class="wait" id="chart-wait">Reading the market…</p></div>
+      <figcaption><a id="stage-open" href="/desk">Open this chart in the desk with drawings, replay and alerts →</a></figcaption>
+    </figure>
+  </section>
+
+  <section class="wrap block" id="markets">
+    <div class="head"><h2>Markets now</h2><div class="seg" id="groups" role="group" aria-label="Group"></div></div>
+    <table class="board"><thead><tr><th scope="col">Market</th><th scope="col" class="r">Price</th><th scope="col" class="r">Day</th><th scope="col" class="r hide-s">30 days</th><th scope="col" class="r hide-s">Signal</th></tr></thead><tbody id="board"><tr><td colspan="5" class="dim">Reading the markets…</td></tr></tbody></table>
+    <p class="dim small">Prices come from public sources and can be late. A signal shows only when its rule won on that market's whole past, with costs.</p>
+  </section>
+
+  <section class="wide" id="fair">
+    <div class="wrap split">
+      <div>
+        <p class="kicker">The fair game</p>
+        <h2>Whales should not win by cheating.</h2>
+        <p>Pumps, spoofed order books, fake news, hacked exchanges and insiders. ARX Arena puts warnings about them beside the chart, with the source of each one, so you see the trick before you are part of it.</p>
+        <p class="dim">A warning is a reason to look again, not a verdict.</p>
+      </div>
+      <div class="watch"><h3>Watch list</h3><ul id="fair-list"><li class="dim">The fair-play watch is being built. Its warnings appear here when it is ready.</li></ul></div>
+    </div>
+  </section>
+
+  <section class="wrap block" id="tools">
+    <div class="head"><h2>Everything in one terminal</h2></div>
+    <div class="cards">
+      <a class="card" href="/desk"><h3>Desk</h3><p>31 boxes to place and size: chart, structure, calendar, news, options, journal.</p></a>
+      <a class="card" href="/desk"><h3>Agent</h3><p>“Forecast gold.” It opens the boxes and works it out, in English or Persian, without a key.</p></a>
+      <a class="card" href="/arena"><h3>Game</h3><p>Our team of rules plays the market like chess, with a rating and a public record.</p></a>
+      <a class="card" href="/traders"><h3>Traders</h3><p>Should you follow the best? Their methods, replayed on the same markets.</p></a>
+      <a class="card" href="/seer"><h3>Seer</h3><p>Ranges for the next bars, with the share of past outcomes that really fell inside.</p></a>
+      <a class="card" href="/live"><h3>Live</h3><p>Bitcoin, Ether and Solana on short bars, read out as they move.</p></a>
+      <a class="card" href="/desk#IR%3AUSD/1d"><h3>Tehran</h3><p>Dollar, gold and coins of the free market beside New York.</p></a>
+      <a class="card" href="#connect"><h3>Your AI</h3><p>Claude, Codex or VS Code work the terminal through its MCP server.</p></a>
+    </div>
+  </section>
+
+  <section class="wrap split block" id="proof">
+    <div><h2>It says “no trade” more often than “buy”.</h2><p>Before a signal reaches you, ARX Arena replays it on the whole past of that market, with costs. It must win overall, win again in the newest 30%, beat entering at any time, and be too good to be luck.</p><p class="dim">The ten-minute trade at the New York open won 27 of 39 days tested up to 28 December 2026. That is promising, not proven.</p></div>
+    <table id="live"><caption>Right now, on daily bars</caption><tbody><tr><td>Reading the markets…</td></tr></tbody></table>
+  </section>
+
+  <section class="wrap split block" id="wire">
+    <div><div class="head"><h2>News</h2><a class="dim small" href="/desk">More in the desk →</a></div><ul class="news" id="news"><li class="dim">Reading the headlines…</li></ul></div>
+    <div><div class="head"><h2>This week</h2></div><ul class="news" id="calendar"><li class="dim">Reading the calendar…</li></ul></div>
+  </section>
+
+  <section class="wrap connect block" id="connect"><h2>Bring your own AI.</h2><p>Add ARX Arena to Claude, Codex, VS Code or OpenCode as an MCP server, or connect the desk to 9router, Ollama or any model you run.</p><pre tabindex="0"><code>claude mcp add --transport http arx-arena <span id="host">https://arx-arena</span>/api/mcp</code></pre><p>To host it yourself you need Node 22 and nothing else.</p><pre tabindex="0"><code>git clone https://github.com/maddixmhn/arx-arena
 cd arx-arena
 node server.mjs</code></pre></section>
 </main>
-<footer class="wrap"><p>Research, not financial advice. ARX Arena cannot place orders. Past results do not promise future ones, and any trade can lose.</p><p>Apache-2.0. <a href="https://github.com/maddixmhn/arx-arena/blob/main/NOTICE.md">Sources and licences</a></p></footer>
+<footer class="wrap"><p>Research, not financial advice. ARX Arena cannot place orders. Past results do not promise future ones, and any trade can lose.</p><p>Apache-2.0. Charts by KLineChart. <a href="https://github.com/maddixmhn/arx-arena/blob/main/NOTICE.md">Sources and licences</a></p></footer>
 <script type="module" src="/home.js"></script>
 </body></html>
