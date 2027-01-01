@@ -94,6 +94,12 @@ The chat is on the left. On the right are the tools, your robots and four agents
 
 [The Traders page](https://arx-arena.vercel.app/traders) reads the public result of 48,927 futures accounts. The 100 best of the last month did **worse** than everyone in the week after: 40% earned, against 60%. Those with a long record did better: 78% against 48%. Paste an address and it tells a real record from one lucky hit. [What it can and cannot show](docs/TRADERS.md)
 
+## Fair play
+
+The game is only fair if small traders can see the tricks. [The Fair play page](https://arx-arena.vercel.app/fair) checks one market now for whale walls, spoofing and layering, hidden large orders, wash trading, pumps and dumps, stop runs and crowded positions. Each warning has a confidence, a plain reason and a way to protect yourself. Beside it, news of hacks, scams and enforcement by the SEC, CFTC and BaFin, with the coins you watch first. Warnings, not proof. [What each check does](docs/FAIR.md)
+
+For CME futures and other venues, run the [collector](collector/README.md) on your own machine: CCXT, Databento and Tardis in one shape, kept in Parquet with Polars and DuckDB.
+
 ## Forecast
 
 For any market and time frame ARX Arena gives the range the price should end in, nine times in ten, and shows how often that was true before. On eight markets the range for the next bar held 90% of the time. The *direction* is another matter: it was right about half the time, and the box says so. [The mathematics](docs/FORECAST.md)
@@ -114,7 +120,7 @@ To keep them awake for free without a server, put them on Cloudflare: [`worker/i
 claude mcp add arx-arena -- node services/stdio.mjs
 ```
 
-24 tools, over MCP and a web API without keys: [docs/API.md](docs/API.md).
+26 tools, over MCP and a web API without keys: [docs/API.md](docs/API.md).
 
 ## Documentation
 
@@ -125,6 +131,8 @@ claude mcp add arx-arena -- node services/stdio.mjs
 - [Following the best traders](docs/TRADERS.md)
 - [How the forecast works](docs/FORECAST.md)
 - [How a signal is tested](docs/METHOD.md)
+- [Fair play: the checks and the intel sources](docs/FAIR.md)
+- [The collector: CCXT, Databento, Tardis, Parquet](collector/README.md)
 - [API and MCP](docs/API.md)
 - [500 open-source trading projects, sorted by kind](docs/PROJECTS.md), updated once a month
 - [Sources and licences](NOTICE.md)

@@ -100,3 +100,12 @@ test('the verdict puts the strongest warning first and says when there is none',
   const some = verdict([walls(calm()), walls(calm(0, { levels: [['sell', 100.05, 200]] }))]);
   assert.equal(some.findings[0].found, true); assert.match(some.summary, /1 warning/); assert.match(some.note, /not proof/);
 });
+
+test('the page shows each finding in English or Persian, and no advice when nothing is found', async () => {
+  const { WORDS, card } = await import('../web/fair-core.js');
+  const f = walls(calm(0, { levels: [['buy', 99.9, 120]] })), c = card(f, WORDS.fa);
+  assert.equal(c.level, WORDS.fa[f.level]); assert.equal(c.width, Math.round(f.confidence * 100)); assert.ok(c.counter);
+  assert.equal(card(walls(calm()), WORDS.en).counter, null);
+  assert.equal(card(spoofing([calm()], []), WORDS.en).level, 'Not enough data');
+  assert.deepEqual(Object.keys(WORDS.en).sort(), Object.keys(WORDS.fa).sort());
+});

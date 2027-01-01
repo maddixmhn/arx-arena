@@ -96,3 +96,20 @@ test('the collector address must be plain, so no key can ride in it', () => {
   assert.equal(collector('http://localhost:4700/'), 'http://localhost:4700');
   assert.throws(() => collector('http://me:secret@host'), /plain/); assert.throws(() => collector('http://host/?key=1'), /plain/);
 });
+
+test('with a collector set, book, trades and bars come from it', async (t) => {
+  const old = process.env.ARX_COLLECTOR_URL; process.env.ARX_COLLECTOR_URL = 'http://127.0.0.1:4700';
+  t.after(() => { if (old == null) delete process.env.ARX_COLLECTOR_URL; else process.env.ARX_COLLECTOR_URL = old; });
+  const seen = [];
+  t.mock.method(globalThis, 'fetch', async (u) => {
+    const url = new URL(u); seen.push(url.host + url.pathname);
+    if (url.host !== '127.0.0.1:4700') return new Response('', { status: 404 });
+    if (url.pathname === '/book') return Response.json({ time: Date.now(), venue: 'GLBX.MDP3', symbol: 'ESH7', bids: Array.from({ length: 20 }, (_, i) => [6000 - i * 0.25, 10]), asks: Array.from({ length: 20 }, (_, i) => [6000.25 + i * 0.25, 10]) });
+    if (url.pathname === '/trades') return Response.json({ trades: [{ time: Date.now(), price: 6000, size: 1, side: 'sell' }] });
+    if (url.pathname === '/bars') return Response.json({ bars: Array.from({ length: 120 }, (_, i) => ({ time: i * 60000, open: 6000, high: 6001, low: 5999, close: 6000, volume: 100 })) });
+    return new Response('', { status: 404 });
+  });
+  const r = await check({ symbol: 'ESH7', frame: '1m', snapshots: 2 }, { gap: 0 });
+  assert.equal(r.sources.book, 'collector'); assert.equal(r.sources.bars, 120);
+  assert.ok(seen.every((s) => s.startsWith('127.0.0.1:4700') || s.includes('yahoo')), 'only the collector and the price source are asked');
+});

@@ -1,0 +1,9 @@
+.fair { padding: 40px 0 80px; } .fair h1 { font-size: clamp(40px, 6vw, 72px); margin-bottom: 12px; } .fair h2 { font-size: clamp(28px, 3.6vw, 44px); margin: 72px 0 16px; }
+.fair form { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; margin: 28px 0 16px; } .fair label { display: grid; gap: 4px; font-size: 13px; color: var(--ink-2); }
+.fair input, .fair select { height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); min-width: 160px; font-size: 15px; color: var(--ink); }
+#summary { font-size: 19px; font-weight: 600; max-width: 70ch; margin: 8px 0 24px; }
+#cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.card { border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; display: grid; gap: 10px; align-content: start; } .card.found { border-color: var(--ink); }
+.card h3 { font-size: 18px; display: flex; justify-content: space-between; gap: 10px; align-items: baseline; } .meter { height: 6px; background: var(--soft); border-radius: 99px; overflow: hidden; } .meter i { display: block; height: 100%; background: var(--ink); }
+.card p { font-size: 15px; } .card .dim, .card small { color: var(--ink-2); font-size: 13px; } .card b { font-weight: 700; }
+#intel { list-style: none; padding: 0; margin: 0; } #intel li { border-top: 1px solid var(--line); padding: 14px 0; display: grid; gap: 4px; } #intel a { font-weight: 600; } #intel a:hover { text-decoration: underline; } #intel small { color: var(--ink-2); }

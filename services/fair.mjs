@@ -63,7 +63,10 @@ export async function check({ symbol = 'BTCUSDT', frame = '5m', snapshots } = {}
   const value = (async () => {
     const base = collector(), crypto = m.source === 'binance', coin = m.symbol.replace(/(USDT|USDC|BTC)$/, ''), missing = [];
     const [bars, flow, deriv] = await Promise.all([
-      candles(m.symbol, frame, { count: 500 }).then((c) => c.bars).catch((e) => { if (e instanceof Refused) throw e; missing.push('bars'); return []; }),
+      candles(m.symbol, frame, { count: 500 }).then((c) => c.bars).catch(async (e) => {
+        if (base) try { return (await get(`${base}/bars?symbol=${encodeURIComponent(m.symbol)}&frame=${frame}&limit=500`)).bars; } catch { /* the collector may not know it either */ }
+        if (e instanceof Refused && !base) throw e; missing.push('bars'); return [];
+      }),
       base ? fromCollector(base, m.symbol, count, gap).catch(() => { missing.push('collector'); return null; }) : crypto ? fromBinance(m.symbol, count, gap).catch(() => { missing.push('book'); return null; }) : null,
       crypto ? derivatives(coin, frame).catch(() => null) : null,
     ]);
