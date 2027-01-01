@@ -49,7 +49,7 @@ test('screen refuses bad rules before contacting sources', async () => {
     await assert.rejects(screen(rule,()=>assert.fail()),/rule/);
 });
 test('SEC ticker lookup, fixed agent, safe links, CIK refusal and missing company', async t => {
-  assert.equal(Object.keys(tools).length,24);
+  assert.equal(Object.keys(tools).length,26);
   const urls = [];
   t.mock.method(globalThis,'fetch',async (url,opts) => {
     urls.push(url);
