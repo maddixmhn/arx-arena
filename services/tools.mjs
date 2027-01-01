@@ -134,6 +134,11 @@ export const tools = {
   },
 };
 
+/** Seconds an answer of each tool stays fresh. */
+export const KEEP = { screen: 60, filings: 300, seer: 3600, sayings: 86400, arena: 5, today: 3, hours: 3600, markets: 3600, history: 86400, scan: 300, signal: 60, candles: 5, forecast: 60, news: 300, calendar: 1800, options: 60, funding: 60, book: 2, mood: 1800, rates: 3600, economy: 86400, positions: 21600, find: 86400, fair: 10, intel: 300 };
+/** Seconds this answer stays fresh: one second for one-second bars. */
+export const hold = (name, input = {}) => (input.frame === '1s' ? 1 : KEEP[name] ?? 0);
+
 export async function call(name, input = {}) {
   if (!Object.hasOwn(tools, name)) throw new Refused(`Unknown tool. There are: ${Object.keys(tools).join(', ')}`);
   const f = input.frame;
