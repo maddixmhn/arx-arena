@@ -50,9 +50,11 @@ export function spark(closes, w = 100, h = 28) {
 export const forChart = ({ bars = [], moving = null } = {}) => (moving ? [...bars, moving] : bars).map((b) => ({ timestamp: b.time, open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume ?? 0 }));
 
 /** Only the fields of a fair-play alert that the page shows, and only when they make sense. */
+const stamp = (t) => (typeof t === 'number' && Number.isFinite(t) ? t : Number.isFinite(Date.parse(t)) ? Date.parse(t) : null);
+
 export function alerts(body) {
   const list = Array.isArray(body) ? body : Array.isArray(body?.alerts) ? body.alerts : Array.isArray(body?.items) ? body.items : [];
-  return list.map((a) => ({ title: String(a.title ?? a.why ?? a.kind ?? '').slice(0, 200), source: String(a.source ?? '').slice(0, 80), link: /^https:\/\//.test(a.link ?? a.url ?? '') ? (a.link ?? a.url) : null, time: Number.isFinite(Date.parse(a.time ?? a.date)) ? Date.parse(a.time ?? a.date) : null }))
+  return list.map((a) => ({ title: String(a.title ?? a.why ?? a.kind ?? '').slice(0, 200), source: String(a.from ?? a.source ?? '').slice(0, 80), link: /^https:\/\//.test(a.link ?? a.url ?? '') ? (a.link ?? a.url) : null, time: stamp(a.time ?? a.date) }))
     .filter((a) => a.title).slice(0, 6);
 }
 

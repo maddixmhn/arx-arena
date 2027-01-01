@@ -91,8 +91,8 @@ scan.then((r) => {
   body.replaceChildren(...rows.map((x) => { const tr = document.createElement('tr'); tr.insertCell().append(el('a', { href: `/desk#${encodeURIComponent(x.market.symbol)}/1d`, textContent: x.market.name }), el('small', { textContent: x.why })); tr.insertCell().append(el('span', { className: `tag ${x.action}`, textContent: x.action })); return tr; }));
 });
 
-// The fair-play watch: shown only when the server has it. Until then the section explains what comes.
-get('/api/fair').then((body) => { const list = alerts(body); if (list.length) $('fair-list').replaceChildren(...list.map((a) => el('li', {}, a.link ? el('a', { href: a.link, rel: 'noopener', target: '_blank', textContent: a.title }) : a.title, el('small', { textContent: [a.source, a.time && new Date(a.time).toUTCString().slice(5, 22)].filter(Boolean).join(' · ') })))); }).catch(() => {});
+// The fair-play watch reads /api/intel (hacks, scams, enforcement). Until the server has it, the section explains what comes.
+get('/api/intel?days=30').then((body) => { const list = alerts(body); if (list.length) $('fair-list').replaceChildren(...list.map((a) => el('li', {}, a.link ? el('a', { href: a.link, rel: 'noopener', target: '_blank', textContent: a.title }) : a.title, el('small', { textContent: [a.source, a.time && new Date(a.time).toUTCString().slice(5, 22)].filter(Boolean).join(' · ') }))), el('li', {}, el('a', { href: '/fair', textContent: 'Check one market for whale games' }))); }).catch(() => {});
 
 // News and the week's calendar.
 const when = (t) => new Date(t).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC';

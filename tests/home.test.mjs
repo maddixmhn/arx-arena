@@ -45,6 +45,14 @@ test('the search box opens a listed market by its symbol or its name', () => {
   assert.equal(route('something else', MARKETS), null);
   assert.equal(route('  ', MARKETS), null);
 });
+test('fair-play alerts read the /api/intel answer: items with a publisher name', () => {
+  const list = alerts({ alerts: 2, items: [{ source: 'rekt', from: 'rekt.news', kind: 'hack', title: 'Bridge drained', link: 'https://rekt.news/x', time: 1767225600000 }] });
+  assert.equal(list.length, 1);
+  assert.equal(list[0].source, 'rekt.news');
+  assert.equal(list[0].link, 'https://rekt.news/x');
+  assert.equal(list[0].time, 1767225600000);
+});
+
 test('fair-play alerts show only a title, a source, a safe link and a time', () => {
   const list = alerts({ alerts: [{ why: 'Volume jumped 9 times with no news', source: 'ARX', time: '2027-01-01T00:00:00Z', link: 'javascript:alert(1)' }, { kind: '', title: '' }, { title: 'Exchange hacked', url: 'https://example.org/a' }] });
   assert.deepEqual(list, [{ title: 'Volume jumped 9 times with no news', source: 'ARX', link: null, time: Date.parse('2027-01-01T00:00:00Z') }, { title: 'Exchange hacked', source: '', link: 'https://example.org/a', time: null }]);
