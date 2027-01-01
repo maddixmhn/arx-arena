@@ -11,6 +11,8 @@ import { foretell, sayings, trial } from '../engine/seer.mjs';
 import { windows } from '../engine/session.mjs';
 import * as sources from './sources.mjs';
 import { today } from './today.mjs';
+import { check as fairPlay } from './fair.mjs';
+import { intel } from './intel.mjs';
 
 const century = JSON.parse(fs.readFileSync(new URL('../history/century.json', import.meta.url), 'utf8'));
 const frames = Object.keys(FRAMES);
@@ -95,6 +97,16 @@ export const tools = {
       return { market: c.market, frame: f, price, trend: ['down', 'not clear', 'up'][r.trend + 1], place: span == null || span < 0 || span > 1 ? null : { share: span, name: span > 0.5 ? 'premium' : 'discount' }, high: r.high?.price ?? null, low: r.low?.price ?? null, events, worth: worth(bars, r.events), tested: bars.length, rules: RULES, volume: profile(bars.slice(-300)), note: NOTE };
     },
   },
+  fair: {
+    about: 'FAIR PLAY. Signs that large traders are bending one market against small ones, now: whale walls, spoofing and layering, hidden large orders, wash trading, pump and dump, stop runs and liquidation hunts, and crowded funding and open interest. Each finding has a confidence, a plain reason, a way to protect yourself and its limits. These are warnings, not proof: always give the confidence and the limits.',
+    input: { symbol, frame: { ...frame, description: 'Bars for pumps and stop runs. Default 5m.' }, snapshots: { type: 'number', description: 'Snapshots of the book, 1.5 seconds apart, 1 to 8. Default 4.' } }, need: ['symbol'],
+    run: async (q) => ({ ...(await fairPlay(q)), note: 'Warnings with a confidence, not proof and not financial advice. Public data does not show who placed an order.' }),
+  },
+  intel: {
+    about: 'Hacks, exploits, rug pulls, scams, manipulation cases, enforcement by the SEC, CFTC and BaFin, and exchange incidents, newest first, with items about the watched coins first. Each item links to its publisher.',
+    input: { watch: { type: 'string', description: 'Coins or names with commas between, such as BTC,ETH,uniswap. Default BTC,ETH,SOL,XRP,BNB.' }, days: { type: 'number', description: 'How many days back, 1 to 90. Default 30.' }, kind: { type: 'string', enum: ['hack', 'scam', 'manipulation', 'enforcement', 'warning', 'status'] } },
+    run: (q) => intel(q),
+  },
   news: { about: 'Headlines now, newest first.', input: { topic: { type: 'string', enum: ['markets', 'crypto', 'economy', 'iran'] } }, run: ({ topic }) => sources.news(topic) },
   calendar: { about: 'Economic events of this week with impact, forecast and previous value.', input: {}, run: () => sources.calendar() },
   options: { about: 'Crypto options: expected volatility by expiry and strike, put/call ratio, max pain. BTC or ETH.', input: { asset: { type: 'string', enum: ['BTC', 'ETH'] } }, run: ({ asset }) => sources.options(asset) },
@@ -123,7 +135,7 @@ export const tools = {
 };
 
 /** Seconds an answer of each tool stays fresh. */
-export const KEEP = { screen: 60, filings: 300, seer: 3600, sayings: 86400, arena: 5, today: 3, hours: 3600, markets: 3600, history: 86400, scan: 300, signal: 60, candles: 5, forecast: 60, news: 300, calendar: 1800, options: 60, funding: 60, book: 2, mood: 1800, rates: 3600, economy: 86400, positions: 21600, find: 86400 };
+export const KEEP = { screen: 60, filings: 300, seer: 3600, sayings: 86400, arena: 5, today: 3, hours: 3600, markets: 3600, history: 86400, scan: 300, signal: 60, candles: 5, forecast: 60, news: 300, calendar: 1800, options: 60, funding: 60, book: 2, mood: 1800, rates: 3600, economy: 86400, positions: 21600, find: 86400, fair: 10, intel: 300 };
 /** Seconds this answer stays fresh: one second for one-second bars. */
 export const hold = (name, input = {}) => (input.frame === '1s' ? 1 : KEEP[name] ?? 0);
 

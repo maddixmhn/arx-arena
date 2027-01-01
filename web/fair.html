@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fair play · ARX Arena</title>
+<meta name="description" content="Whale walls, spoofing, wash trading, pumps, stop runs and crowded positions, with a confidence for each. And news of hacks, scams and enforcement.">
+<link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/base.css"><link rel="stylesheet" href="/home.css"><link rel="stylesheet" href="/fair.css">
+</head>
+<body>
+<header class="wrap"><a class="logo" href="/"><svg viewBox="100 84 312 344" aria-hidden="true"><path fill="currentColor" d="M116,92h66v46h41v-46h66v46h41v-46h66v96L352,236 404,420H306L256,300 206,420H108L160,236 116,188Z"/></svg>ARX Arena</a><nav><a href="/arena">Game</a><a href="/traders">Traders</a><a href="/live">Live</a><a href="/seer">Seer</a></nav><a id="lang" class="pill" href="?lang=fa">فارسی</a></header>
+<main class="wrap fair">
+  <h1 id="title">Fair play</h1><p id="lead" class="dim"></p>
+  <form id="ask"><label><span id="marketLabel"></span><input id="symbol" list="coins" value="BTCUSDT" autocomplete="off" dir="ltr"></label><datalist id="coins"><option>BTCUSDT</option><option>ETHUSDT</option><option>SOLUSDT</option><option>XRPUSDT</option><option>BNBUSDT</option><option>DOGEUSDT</option></datalist>
+    <label><span id="frameLabel"></span><select id="frame" dir="ltr"><option>1m</option><option selected>5m</option><option>15m</option><option>1h</option><option>1d</option></select></label><button class="pill main" id="go"></button></form>
+  <p id="summary" role="status" aria-live="polite"></p>
+  <section id="cards"></section>
+  <h2 id="intelTitle"></h2>
+  <form id="watchForm"><label><span id="watchLabel"></span><input id="watch" dir="ltr" autocomplete="off"></label><button class="pill" id="show"></button></form>
+  <p id="intelState" class="dim" role="status"></p>
+  <ol id="intel"></ol>
+</main>
+<footer class="wrap"><p id="foot"></p><p><a href="https://github.com/maddixmhn/arx-arena/blob/main/docs/FAIR.md">How each check works</a></p></footer>
+<script type="module" src="/fair.js"></script>
+</body></html>
