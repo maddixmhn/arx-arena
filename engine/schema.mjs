@@ -15,7 +15,8 @@ export const ACTIONS = { A: 'add', C: 'cancel', M: 'modify', T: 'trade', F: 'fil
 /** A book with levels that are numbers, best first, and no crossed or empty levels. */
 export function book(b, venue = b?.venue ?? null, symbol = b?.symbol ?? null) {
   const clean = (ls, down) => (ls || []).map(level).filter(([p, q]) => real(p) && real(q) && p > 0 && q > 0).sort((x, y) => (down ? y[0] - x[0] : x[0] - y[0]));
-  const bids = clean(b?.bids, true), asks = clean(b?.asks, false), time = Number(b?.time ?? Date.now());
+  const bids = clean(b?.bids, true), asks = clean(b?.asks, false), time = Number(b?.time);
+  if (!real(time)) throw new Refused('A book needs its time');
   if (!bids.length || !asks.length) throw new Refused('The order book is empty');
   if (bids[0][0] >= asks[0][0]) throw new Refused('The order book is crossed');
   return { time, venue, symbol, bids, asks };

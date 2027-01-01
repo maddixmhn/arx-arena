@@ -20,7 +20,7 @@ function answer(kind, name, confidence, why, counter, facts, limits) {
 const short = (kind, name, why, limits) => answer(kind, name, 0, why, null, { enough: false }, limits);
 
 /** Levels of one side of a book within a share of the middle price, as [price, size, value]. */
-const near = (levels, m, band) => levels.filter(([p]) => Math.abs(p / m - 1) <= band).map(([p, q]) => [p, q, p * q]);
+const near = (levels, m, band) => levels.filter(([p]) => Math.abs(p / m - 1) <= band + 1e-12).map(([p, q]) => [p, q, p * q]);
 
 /** Very large resting orders close to the price, and how lopsided the book is. */
 export function walls(b, { band = 0.02, times = 8 } = {}) {
@@ -50,9 +50,11 @@ const filled = (ts, side, p, t0, t1) => sum(ts.filter((t) => t.time > t0 && t.ti
 export function spoofing(books, ts, { band = 0.02, times = 6, within = 4 } = {}) {
   const limits = 'From snapshots of the visible book only. A large order can be pulled for honest reasons; only the venue knows who placed it.';
   if (books.length < 3) return short('spoofing', 'Spoofing and layering', 'At least three snapshots of the book are needed.', limits);
-  const events = [];
+  if (!ts.length || ts[0].time > books.at(-2).time) return short('spoofing', 'Spoofing and layering', 'The trades do not reach back over the snapshots, so a pulled order cannot be told from a filled one.', limits);
+  const events = [], covered = books.filter((b) => b.time >= ts[0].time).length;
   for (let i = 1; i < books.length - 1; i++) {
     const b = books[i], m = mid(b), prev = books[i - 1];
+    if (b.time < ts[0].time) continue;
     for (const s of ['buy', 'sell']) {
       const key = s === 'buy' ? 'bids' : 'asks', lv = near(b[key], m, band), usual = median(near(b[key], m, band * 2).map((l) => l[1]));
       const fresh = lv.filter(([p, q]) => usual > 0 && q >= times * usual && q > 3 * sizeAt(prev[key], p));
@@ -69,11 +71,11 @@ export function spoofing(books, ts, { band = 0.02, times = 6, within = 4 } = {})
   }
   const layered = new Map(); for (const e of events) { const k = `${e.side}:${e.seen}`; layered.set(k, (layered.get(k) || 0) + 1); }
   const layers = [...layered.values()].filter((n) => n >= 3).length, n = events.length;
-  if (!n) return answer('spoofing', 'Spoofing and layering', 0, `Over ${books.length} snapshots no large order near the price was pulled before it traded.`, null, { snapshots: books.length, events: [] }, limits);
-  const ratio = median(events.map((e) => e.times)), conf = clamp(1 - Math.exp(-(n + 2 * layers) / 2)) * clamp(0.5 + Math.log(ratio / times) + 0.5, 0.5, 1);
+  if (!n) return answer('spoofing', 'Spoofing and layering', 0, `Over ${books.length} snapshots no large order near the price was pulled before it traded.`, null, { snapshots: books.length, covered, events: [] }, limits);
+  const ratio = median(events.map((e) => e.times)), conf = clamp(1 - Math.exp(-(n + 2 * layers) / 2)) * clamp(0.5 + Math.log(ratio / times) / Math.log(4) * 0.5, 0.5, 1);
   const top = events.sort((a, b) => b.times - a.times)[0];
   const why = `${n} large ${n === 1 ? 'order was' : 'orders were'} placed near the price and pulled before trades reached ${n === 1 ? 'it' : 'them'}${layers ? `, ${layers} time${layers > 1 ? 's' : ''} as a stack of three or more on one side (layering)` : ''}. The largest: ${top.side === 'buy' ? 'a bid' : 'an offer'} of ${num(top.size)} at ${num(top.price)}, ${top.times.toFixed(0)} times the usual level.`;
-  return answer('spoofing', 'Spoofing and layering', conf, why, 'Do not follow the side that shows the big orders. Orders that vanish were not going to trade; decide on trades that happened.', { snapshots: books.length, layers, events: events.slice(0, 10) }, limits);
+  return answer('spoofing', 'Spoofing and layering', conf, why, 'Do not follow the side that shows the big orders. Orders that vanish were not going to trade; decide on trades that happened.', { snapshots: books.length, covered, layers, events: events.slice(0, 10) }, limits);
 }
 
 /** Hidden size: more trades at a price than the book showed there, while the order keeps coming back. */
@@ -83,6 +85,7 @@ export function icebergs(books, ts, { band = 0.01, more = 1.5 } = {}) {
   const seen = [];
   for (let i = 0; i < books.length - 1; i++) {
     const a = books[i], b = books[i + 1], m = mid(a);
+    if (a.time < ts[0].time) continue;
     for (const s of ['buy', 'sell']) {
       const key = s === 'buy' ? 'bids' : 'asks';
       for (const [p, q] of near(a[key], m, band)) {
@@ -174,7 +177,7 @@ export function crowding(funding = [], oi = [], bars = [], { extreme = 0.0005, z
   if (funding.length < 20 && oi.length < 20) return short('crowding', 'Crowded positions', 'Funding or open interest history is needed.', limits);
   const parts = [], facts = {}; let conf = 0, side = null;
   if (funding.length >= 20) {
-    const rates = funding.map((f) => f.rate), now = rates.at(-1), past = rates.slice(0, -1), spread = sd(past) || 1e-9, score = (now - sum(past) / past.length) / spread;
+    const rates = funding.map((f) => f.rate), now = rates.at(-1), past = rates.slice(0, -1), spread = Math.max(sd(past), extreme / 4), score = (now - sum(past) / past.length) / spread;
     Object.assign(facts, { funding: now, fundingZ: score });
     const c = clamp(Math.max((Math.abs(score) - z) / 3 + 0.35, Math.abs(now) >= extreme ? 0.4 + (Math.abs(now) / extreme - 1) * 0.2 : 0));
     if (c >= 0.35) { side = now > 0 ? 'long' : 'short'; parts.push(`Funding is ${pct(now, 3)} a period, ${Math.abs(score).toFixed(1)} times its usual spread from normal: ${now > 0 ? 'buyers pay sellers to stay long' : 'sellers pay buyers to stay short'}.`); }

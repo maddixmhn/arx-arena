@@ -42,13 +42,15 @@ def main(argv=None):
     elif a.cmd == "record":
         from .ccxt_source import CcxtSource
         from .store import Store
-        src, store, last = CcxtSource(a.venue), Store(a.store), None
+        src, store, seen = CcxtSource(a.venue), Store(a.store), {}
         while True:
             store.write("book", a.venue, a.symbol, [src.book(a.symbol)])
-            fresh = [x for x in src.trades(a.symbol) if last is None or x["time"] > last]
+            fresh = [x for x in src.trades(a.symbol) if (x["time"], x["id"]) not in seen]
             if fresh:
                 store.write("trade", a.venue, a.symbol, fresh)
-                last = fresh[-1]["time"]
+                seen.update({(x["time"], x["id"]): True for x in fresh})
+                while len(seen) > 20000:  # keep only the newest keys
+                    seen.pop(next(iter(seen)))
             time.sleep(a.every)
     elif a.cmd == "tardis":
         from .store import Store

@@ -36,12 +36,17 @@ class DatabentoSource:
     def orders(self, symbol, start, end, **kw):
         """Market by order (L3): every add, cancel, modify, trade and fill, oldest first."""
         for r in self._get(symbol, "mbo", start, end, **kw):
-            price = _px(r.price)
-            yield schema.order(r.ts_event // 1_000_000, _char(r.action), _char(r.side), price or 0.0, r.size, r.order_id)
+            try:  # action N (none) and other records without a book change are skipped
+                yield schema.order(r.ts_event // 1_000_000, _char(r.action), _char(r.side), _px(r.price) or 0.0, r.size, r.order_id)
+            except (schema.Bad, TypeError):
+                continue
 
     def trades(self, symbol, start, end, **kw):
         for r in self._get(symbol, "trades", start, end, **kw):
-            yield schema.trade(r.ts_event // 1_000_000, _px(r.price), r.size, _char(r.side), getattr(r, "sequence", None))
+            try:
+                yield schema.trade(r.ts_event // 1_000_000, _px(r.price), r.size, _char(r.side), getattr(r, "sequence", None))
+            except (schema.Bad, TypeError):
+                continue
 
     def books(self, symbol, start, end, **kw):
         """Top ten levels after each change (mbp-10)."""
@@ -55,4 +60,7 @@ class DatabentoSource:
 
     def bars(self, symbol, start, end, frame: str = "1m", **kw):
         for r in self._get(symbol, f"ohlcv-{frame}", start, end, **kw):
-            yield schema.bar(r.ts_event // 1_000_000, _px(r.open), _px(r.high), _px(r.low), _px(r.close), r.volume)
+            try:
+                yield schema.bar(r.ts_event // 1_000_000, _px(r.open), _px(r.high), _px(r.low), _px(r.close), r.volume)
+            except (schema.Bad, TypeError):
+                continue

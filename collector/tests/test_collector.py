@@ -69,8 +69,8 @@ class Sources(unittest.TestCase):
             s.resolve("ETHUSDT")
 
     def test_databento_records_turn_into_prices_and_milliseconds(self):
-        mbo = [NS(ts_event=1_700_000_000_123_000_000, action="A", side="B", price=4_100_250_000_000, size=3, order_id=55)]
-        trades = [NS(ts_event=2_000_000, action="T", side=ord("A"), price=4_100_000_000_000, size=1, sequence=9)]
+        mbo = [NS(ts_event=1_000_000, action="N", side="N", price=UNDEF, size=0, order_id=0), NS(ts_event=1_700_000_000_123_000_000, action="A", side="B", price=4_100_250_000_000, size=3, order_id=55)]
+        trades = [NS(ts_event=1_000_000, action="T", side="N", price=UNDEF, size=1, sequence=8), NS(ts_event=2_000_000, action="T", side=ord("A"), price=4_100_000_000_000, size=1, sequence=9)]
         mbp = [NS(ts_event=3_000_000, levels=[NS(bid_px=4_099_000_000_000, bid_sz=2, ask_px=4_101_000_000_000, ask_sz=1), NS(bid_px=UNDEF, bid_sz=0, ask_px=UNDEF, ask_sz=0)])]
         data = {"mbo": mbo, "trades": trades, "mbp-10": mbp}
         client = NS(timeseries=NS(get_range=lambda **kw: data[kw["schema"]]))

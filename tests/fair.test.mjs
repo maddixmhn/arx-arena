@@ -19,7 +19,8 @@ function bars(n, { seed = 7, vol = 100 } = {}) {
 test('the schema reads books, trades and Databento order events into one shape', () => {
   const b = book({ time: 5, bids: [{ price: '99', size: '1' }, ['100', '2']], asks: [['101', '1'], ['0', '3']] });
   assert.deepEqual(b.bids, [[100, 2], [99, 1]]); assert.deepEqual(b.asks, [[101, 1]]);
-  assert.throws(() => book({ bids: [[101, 1]], asks: [[100, 1]] }), /crossed/);
+  assert.throws(() => book({ time: 1, bids: [[101, 1]], asks: [[100, 1]] }), /crossed/);
+  assert.throws(() => book({ bids: [[99, 1]], asks: [[100, 1]] }), /needs its time/);
   assert.deepEqual(trades([{ time: 2, price: 1, amount: 3, side: 'A' }, { time: 1, price: 1, size: 0 }]), [{ time: 2, price: 1, size: 3, side: 'sell', id: null }]);
   assert.deepEqual(order({ time: 1, action: 'C', side: 'B', price: 10, size: 2, order: 77 }), { time: 1, action: 'cancel', side: 'bid', price: 10, size: 2, order: '77' });
   assert.throws(() => order({ action: 'X' }), /Unknown/);
@@ -33,18 +34,21 @@ test('a whale wall is found, and a calm book has none', () => {
 });
 
 test('orders placed and pulled before any trade reach them are spoofing; layers raise the confidence', () => {
+  const tape = [{ time: 0, price: 100.01, size: 0.1, side: 'buy' }];
   const quiet = [0, 1, 2, 3].map((t) => calm(t * 1000));
-  assert.equal(spoofing(quiet, []).found, false);
+  assert.equal(spoofing(quiet, tape).found, false);
   const one = [calm(0), calm(1000, { levels: [['buy', 99.95, 60]] }), calm(2000), calm(3000)];
-  const a = spoofing(one, []);
+  const a = spoofing(one, tape);
   assert.equal(a.found, true); assert.equal(a.facts.events[0].price, 99.95);
   const stack = [calm(0), calm(1000, { levels: [['buy', 99.95, 60], ['buy', 99.94, 60], ['buy', 99.93, 60]] }), calm(2000), calm(3000)];
-  const b = spoofing(stack, []);
+  const b = spoofing(stack, tape);
   assert.equal(b.facts.layers, 1); assert.ok(b.confidence > a.confidence);
   // The same order that trades away is not spoofing.
-  const traded = spoofing(one, [{ time: 1500, price: 99.95, size: 58, side: 'sell' }]);
+  const traded = spoofing(one, [...tape, { time: 1500, price: 99.95, size: 58, side: 'sell' }]);
   assert.equal(traded.facts.events.length, 0);
   assert.equal(spoofing([calm()], []).facts.enough, false);
+  // Trades that start after the snapshots cannot tell a pulled order from a filled one.
+  assert.equal(spoofing(one, [{ time: 2500, price: 100, size: 1, side: 'buy' }]).facts.enough, false);
 });
 
 test('a price that trades far more than it shows, and stays, hides a large order', () => {
@@ -87,6 +91,8 @@ test('a spike through an obvious low that closes back inside is a stop run; fall
 test('extreme funding and open interest that piles up without a move are crowding', () => {
   const calmFunding = Array.from({ length: 40 }, (_, i) => ({ time: i, rate: 0.0001 + (i % 2) * 0.00002 }));
   assert.equal(crowding(calmFunding).found, false);
+  const flat = [...Array.from({ length: 99 }, (_, i) => ({ time: i, rate: 0.0001 })), { time: 99, rate: 0.000102 }];
+  assert.equal(crowding(flat).found, false, 'a tiny change after flat funding is not crowding');
   const hot = [...calmFunding.slice(0, -1), { time: 39, rate: 0.0012 }], f = crowding(hot);
   assert.equal(f.found, true); assert.equal(f.facts.crowded, 'long');
   const b = bars(40), oi = b.map((x, k) => ({ time: x.time, value: 1000 * (1 + k * 0.01) })), g = crowding([], oi, b);
