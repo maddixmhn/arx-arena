@@ -75,5 +75,5 @@ test('MCP works over the web and over standard input', async () => {
   assert.equal((await answer({ jsonrpc: '2.0', id: 4, method: 'nope' })).error.code, -32601);
   const p = spawn(process.execPath, ['services/stdio.mjs'], { cwd: new URL('..', import.meta.url) }); let out = '';
   p.stdout.on('data', (d) => { out += d; }); p.stdin.end('oops\n{"jsonrpc":"2.0","id":9,"method":"tools/list"}\n'); await new Promise((r) => p.on('close', r));
-  const lines = out.trim().split('\n').map((l) => JSON.parse(l)); assert.equal(lines[0].error.code, -32700); assert.equal(lines[1].result.tools.length, 24);
+  const lines = out.trim().split('\n').map((l) => JSON.parse(l)); assert.equal(lines[0].error.code, -32700); assert.equal(lines[1].result.tools.length, 26);
 });

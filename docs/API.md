@@ -20,7 +20,9 @@ All answers are JSON. No key is needed. Errors are `{"error": "..."}` with statu
 | `rates` `economy` `positions` `find` | US yields, countries, large traders, search. `GET /api` lists every input |
 | `GET /api/screen?rsiAbove=50&ema200=above` | All listed markets, latest closed day. Combine strict rsiAbove and rsiBelow (14 days), ema50 and ema200 (above or below), nearHigh (maximum percent below the 52-week high), volume (minimum multiple of the prior 20 days’ mean), change (minimum daily percent), trend (up or down). Missing data returns no answer. |
 | `GET /api/filings?symbol=AAPL` | Latest ten SEC filings of a US company. 29 large companies by ticker, every other one by its CIK number. |
-| `POST /api/mcp` | The same 24 as MCP tools, over streamable HTTP |
+| `GET /api/fair?symbol=BTCUSDT&frame=5m&snapshots=4` | Fair play: whale walls, spoofing, hidden orders, wash trading, pumps, stop runs and crowding, each with a confidence and a reason. Takes about six seconds: it reads the book several times. [docs/FAIR.md](FAIR.md) |
+| `GET /api/intel?watch=BTC,ETH,uniswap&days=30&kind=hack` | Hacks, scams, manipulation, enforcement and exchange incidents, watched coins first |
+| `POST /api/mcp` | The same 26 as MCP tools, over streamable HTTP |
 
 Time frames: `1s` `1m` `5m` `15m` `1h` `4h` `1d` `1w` `1mo` `1y`. `1s` and `4h` are for crypto only.
 

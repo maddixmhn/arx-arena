@@ -1,0 +1,24 @@
+[project]
+name = "arx-collector"
+version = "0.1.0"
+description = "Market data for ARX Arena in one shape: books, trades, order events and bars from CCXT, Databento and Tardis, kept in daily Parquet."
+license = "Apache-2.0"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+# Each source is optional; the core of the collector runs on the standard library.
+exchanges = ["ccxt>=4"]          # MIT
+databento = ["databento>=0.40"]  # Apache-2.0, needs a paid DATABENTO_API_KEY
+store = ["polars>=1", "duckdb>=1"]  # MIT, MIT
+all = ["ccxt>=4", "databento>=0.40", "polars>=1", "duckdb>=1"]
+
+[project.scripts]
+arx-collector = "arx_collector.__main__:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["arx_collector"]

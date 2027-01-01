@@ -12,3 +12,15 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: "${{ matrix.node }}" }
       - run: npm test
+  collector:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - name: Tests on the standard library alone
+        run: cd collector && python3 -m unittest discover -s tests -t . -v
+      - name: Tests with the store (Polars and DuckDB)
+        run: |
+          python3 -m venv /tmp/venv && /tmp/venv/bin/pip install --quiet "polars>=1" "duckdb>=1"
+          cd collector && /tmp/venv/bin/python -m unittest discover -s tests -t . -v

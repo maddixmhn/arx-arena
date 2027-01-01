@@ -7,3 +7,5 @@ crew-demo.html
 
 /packaging/dist/
 /packaging/src-tauri/target/
+__pycache__/
+collector/data/
